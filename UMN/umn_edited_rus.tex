@@ -1,0 +1,340 @@
+\documentclass{article}
+\usepackage[T2A]{fontenc}%
+\usepackage[utf8]{inputenc} % use UTF-8 encoding
+
+%\usepackage[cp1251]{inputenc} %for Windows
+
+
+\usepackage[english,russian]{babel}
+
+\usepackage{microtype} %чтобы нормальные переносы были 
+
+\emergencystretch=3em %чтобы нормальные переносы были 
+
+\usepackage[tbtags]{amsmath}
+\usepackage{amsfonts,amssymb,mathrsfs,amscd,comment}
+\usepackage{umnbib} 
+\usepackage{bbm}
+\usepackage{makecell}
+\usepackage{pifont}
+\usepackage{xargs}    % for \newcommandx
+\usepackage{ifthen}   % for \ifthenelse
+\usepackage{graphicx} % for \rotatebox
+\usepackage{nicefrac} % for \nicefrac
+\usepackage{upgreek}  % for \upgamma, \uptau
+
+\usepackage[colorlinks=true,
+            citecolor=blue,
+            linkcolor=blue,
+            urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+\newtheorem{theorem}{Теорема}
+\Crefname{theorem}{Теорему}{Теоремы}
+
+
+\overfullrule10pt
+
+\voffset-30mm\hoffset-15mm\mag1200
+\textheight 230mm\textwidth 140mm\normalbaselineskip=12.5pt %4.39mm
+
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\Pb}{\mathsf{P}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\eqsp}{\;}
+\newcommand{\ConstC}{\operatorname{C}}
+\newcommand{\rme}{\mathrm{e}}
+\newcommand{\CSEQ}[1]{\varrho^{#1}}
+\newcommand{\e}{\mathbf{e}}
+\newcommand{\Lam}{\mathbf{\Lambda}}
+\newcommand{\bMKQ}{\mathbf{P}}
+\newcommand{\MKQ}{\mathrm{P}}
+\newcommand{\mumin}{\mu_{\operatorname{min}}}
+\newcommand{\one}[1]{\mathbb{I}\{#1\}}
+\newcommand{\totMKQ}{\bar{\mathrm{P}}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}
+\def\nset{\ensuremath{\mathbb{N}}}
+\newcommand{\pois}[2]{\boldsymbol{g}^{#1}_{#2}}
+\def\taumix{t_{\operatorname{mix}}}
+\def\tvdist{\mathsf{d}_{\operatorname{tv}}}
+\def\Conv{\operatorname{Conv}}
+\newcommand{\Bellman}{\mathcal{T}}
+\def\kolmogorov{\rho^{\Conv}}
+\def\nset{\ensuremath{\mathbb{N}}}
+\def\rset{\mathbb{R}}
+\def\Xset{\mathsf{X}}
+\def\Xsigma{\mathcal{X}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\Sigmabf}{\boldsymbol{\Sigma}}
+\newcommand{\wH}{\widehat{H}}
+\newcommand{\wR}{\widehat{\mathrm{R}}}
+\newcommand{\Cxi}{\operatorname{C}_{\xi}}
+\newcommand{\Com}{\operatorname{C}_{\omega}}
+\newcommand{\Cmoment}{\bar{\operatorname{C}}}
+\def\noisecovmarkov{\Sigma^{(\Markov)}_\varepsilon}
+\newcommand{\moment}[2]{\mathrm{M}_{#1}^{#2}}
+\newcommand{\gprod}[2]{\mathrm{g}_{#1:#2}}
+\newcommand{\Rlast}{\mathrm{R}^{\operatorname{last}}}
+\newcommand{\Rpr}{\mathrm{R}^{\operatorname{pr}}}
+\newcommand{\dconv}{\mathbf{d}_{\mathrm{C}}}
+
+\newcommand{\norm}[2][2=]{\Vert#1 \Vert_{{#2}}}
+
+\newcommand{\supnorm}[1]{\lVert #1 \rVert_{\infty}}
+% 
+\def\PE{\mathsf{E}}
+% 
+\def\Zset{\mathsf{Z}}
+\def\Zsigma{\mathcal{Z}}
+
+\begin{document}
+
+\title{\bf\large\MakeUppercase{%
+Моментные оценки для стохастической аппроксимации
+}}
+
+\author{А. А. Наумов, А. С. Рубцов, С. В. Самсонов, \\ В. В. Ульянов, М. Е. Шешукова}
+\date{}
+
+\maketitle
+
+\makeatletter
+\renewcommand{\@makefnmark}{}
+\makeatother
+\footnotetext{Публикация подготовлена за счет средств гранта на поддержку исследовательских центров в сфере искусственного интеллекта, предоставленного Министерством экономического развития Российской Федерации (идентификатор соглашения о предоставлении субсидии 000000Ц313925P4E0002) и договором с  ФГАОУ ВО «Национальный исследовательский университет «Высшая школа экономики» от «23» июня 2025 г. № 139-15-2025-009}
+
+Рассмотрим задачу нахождения
+\(\theta^\star\in\rset^d\), такого что \(
+   \bar  F(\theta^\star)=0, \)
+где неизвестный оператор \(\bar F\mkern-4mu:\mkern-4mu\rset^d\mkern-4mu\to\mkern-4mu\rset^d\) имеет вид
+\(\bar F(\theta)\mkern-5mu=\mkern-5mu\PE\big[F(\theta,Z)\big]\,, 
+\) и \(Z\) -- случайная величина со значениями в пространстве $\Zset$. В \cite{robbins1951stochastic} была предложена рекурсивная процедура для поиска \(\theta^\star\)
+\begin{equation}
+\textstyle
+    \label{eq:sgd_recursion_main}
+    \theta_{t+1}
+    =
+    \theta_t-\alpha_t F(\theta_t,Z_t)\eqsp,
+    \qquad
+    \theta_0\in\rset^d\eqsp, 
+\end{equation}
+где \(\{Z_t\}_{t\ge 0}\) состоит из независимых копий \(Z\). Однако, как правило, приложения требуют рассматривать \eqref{eq:sgd_recursion_main} с зависимыми \(Z_t\), образующими цепь Маркова \cite{borkar2008stochastic}. Скорость сходимости \(\theta_t\) к \(\theta^\star\) изучалась во многих работах, см. \cite{Juditsky2009,rakhlin2012}. Однако данные статьи опирались на предположения, эквивалентные равномерной ограниченности либо $\theta_t$, либо шума \(
+    \xi_t = F(\theta_t,Z_t)-\bar  F(\theta_t)
+\) относительно $\theta_t$. В данной работе получены оценки моментов величины $\Delta_t = \theta_t - \theta^{\star}$ для более широкого класса задач без предположения ограниченности \(\xi_t\) и показано, что оценка справедлива и для $\{Z_t\}_{t\ge 0}$, образующих марковскую цепь.
+
+Начнем со схемы доказательства для случая независимых $\{Z_t\}_{t\ge0}$. Пусть \(F(\,\cdot\,,z)\) для всех \(z\in\Zset\) является липшицевым в евклидовой норме с константой \(L\).
+% \begin{equation}
+%     \label{eq:lipschitzness}
+%     \|F(\theta,z)-F(\theta',z)\|
+%     \le
+%     L\|\theta-\theta'\|,
+%     \qquad
+%     \theta,\theta'\in\rset^d .
+% \end{equation}
+Далее, пусть оператор \(\bar F\) удовлетворяет условию сильной монотонности в точке 
+\(\theta^\star\) с константой \(\mu > 0\):
+% \begin{equation}
+% \textstyle
+% \label{eq:strong_monotonicity}
+%     \big\langle \bar F(\theta)-\bar F(\theta^\star)\,,\theta-\theta^\star\big\rangle
+%     \ge
+%     \mu\|\theta-\theta^\star\|^2,
+%     \qquad
+%     \theta\in\rset^d .
+% \end{equation} 
+\(    \big\langle \bar F(\theta)-\bar F(\theta^\star)\,,\theta-\theta^\star\big\rangle
+    \ge
+    \mu\|\theta-\theta^\star\|^2\)
+   для всех \( \theta\in\rset^d .\)
+Пусть
+\(\alpha_t=
+    {c_0}/{(t+k_0)^\omega}\eqsp,\) где 
+    \(\omega\in(1/2,1)\),
+ \(c_0>0\), а \(k_0 > 0\) достаточно велико. Наконец, предположим, что 
+существуют константы \(\beta \ge 0\) и  \(\sigma_\star>0\), такие что для любого \(p \geq 1\)
+% \begin{equation}
+%     \label{eq:bounded_at_solution}
+%     \PE^{1/p}\big[\|F(\theta^\star,Z)\|^p\big]
+%     \le
+%     p^{\beta}\sigma_\star\eqsp.
+% \end{equation}
+\(    \PE^{1/p}\big[\|F(\theta^\star,Z)\|^p\big]
+    \le
+    p^{\beta}\sigma_\star\eqsp.\)
+\par 
+Рекурсию \eqref{eq:sgd_recursion_main} можно записать в виде
+\(
+    \Delta_{t+1}
+    =
+    \Delta_t-\alpha_t \bar  F(\theta_t)-\alpha_t\xi_t,
+\)
+при этом \(\{\xi_j\}_{j=0}^{t}\) является мартингал-разностью.
+% Отметим, что моменты \(\xi_j\) контролируются через \(\sigma^\star\) и моменты ошибки на шаге \(j\):
+% {
+% \begin{align}
+%     \label{eq:noise_bound}
+%     \PE^{1/p}\big[\|\xi_j\|^p\big]
+%     \le
+%     p^{\beta}\sigma^\star + 2L\,\PE^{1/p}\big[\|\Delta_j\|^p\big]\eqsp.
+% \end{align}
+% }
+Пусть
+\(\gprod{m}{n}=\prod_{j=m}^n(1-\mu\alpha_j)\). 
+% Используя 
+% оценку \eqref{eq:noise_bound} вместе с 
+% условие сильной монотонности, получаем оценку
+% \begin{align}
+% \label{eq:recursion_ineq_squared}
+%     \|\Delta_{t+1}\|^2
+%     \le
+%         \frac{ \alpha_{t+1}\|\Delta_0\|^2}{\alpha_0}
+%     -
+%     2\sum_{j=0}^t
+%     \alpha_j\gprod{j+1}{t}
+%     \bigl\langle \Delta_j,\xi_j\bigr\rangle + {2\sum_{j=0}^t\alpha_j^2\gprod{j+1}{t} \|F(\theta^\star, Z_j)\|^2}\eqsp,
+% \end{align}
+% {которая верна при \(0\le\alpha_0\leq{\mu}/{L^2}\)}. Применяя неравенство Буркхольдера %\cite[Теорема 8.6]{osekowski} 
+% к \eqref{eq:recursion_ineq_squared}, получаем для величин \(\moment{t}{p}:=\PE^{2/p}[\|\Delta_t\|^{2p}]\) оценку  
+Из условия сильной монотонности и неравенства Буркхольдера, для величин \(\moment{t}{p}:=\PE^{2/p}[\|\Delta_t\|^{2p}]\) получаем
+\begin{align}
+\label{eq:rec}
+\textstyle
+    \moment{t+1}{p}
+    \le
+    C_0(\alpha_{t+1}/\alpha_0)^2
+    +
+{p^{4\beta}}C_1\alpha_{t+1}^2
+    +
+    p^2C_2
+    \sum_{j=0}^{t}
+    \alpha_j^2\gprod{j+1}{t}^2
+    \bigl({p^{2\beta}}\sqrt{\moment{j}{p}}+\moment{j}{p}\bigr)\eqsp, 
+\end{align}
+где $C_0 \asymp \|\Delta_0\|^4\eqsp,\,
+     C_1 \asymp { {\sigma_\star^4 }/{\mu^2}\eqsp,}\,
+    C_2 \asymp {\sigma_\star^2 + L^2}$. Доказательство следующей теоремы проводится по индукции. Шаг индукции основывается на неравенстве \eqref{eq:rec}.
+    % и подходящем выборе \(\alpha_0=\alpha_0(p)\). 
+\begin{theorem}
+\label{thm:moments}
+Для любых \(t\ge0\) и \(p \ge 1\) выполнено
+\[
+\textstyle 
+\PE^{1/p}\big[\|\Delta_t\|^{p} \big]\le \Cmoment_1 p^{{1+\beta}} \sqrt{\alpha_t}\eqsp,
+\]
+где \(\Cmoment_1\) -- константа, зависящая от параметров задачи, но не зависящая от \(p\) и \(t\).
+\end{theorem}
+% \paragraph{Обобщение на марковский шум.}
+% Приведенное выше рассуждение было изложено для модели независимых одинаково распределенных наблюдений, в которой шум
+% \(\xi_t=F(\theta_t,Z_t)-\bar F(\theta_t)\) является мартингал-разностью.
+
+Теорема \ref{thm:moments} обобщается на случай, когда \(\{Z_t\}_{t\ge 0}\) является цепью Маркова с  инвариантным распределением \(\pi\). Тогда $\bar F$ определяется равенством \(\bar F(\theta)=\PE_{Z\sim\pi}F(\theta,Z)\). Основная трудность состоит в том, что \(\xi_t\) более не является мартингал-разностью. Для преодоления этой проблемы мы используем  разложение $\xi_t=\xi_t^{(0)}+\xi_t^{(1)}$, основанное на уравнении Пуассона для марковских цепей.
+% Анализ мартингальной компоненты \(\xi_t^{(0)}\) повторяет независимый случай, в то время как марковский остаток \(\xi_t^{(1)}\) оценивается с использованием эргодичности процесса \(Z_t\).
+Cправедлива следующая теорема:
+% , что для всех \(t\ge0\) и \(z\in\Zset\)
+% \begin{align}
+% \label{eq:UGE_assum}
+%  d_{\operatorname{tv}}\big( {\MKQ}^t(\,\cdot \mid z), {\pi} \bigr)
+%    \leq \left(1/4\right)^{\lfloor t / \taumix \rfloor}.
+% \end{align}
+% Основная новая трудность состоит в том, что величина \(F(\theta_t,Z_t)-\bar F(\theta_t)\) уже не является мартингал-разностью относительно естественной фильтрации. Для ее преодоления используется стандартное разложение, основанное на уравнении Пуассона для марковских цепей, которое позволяет представить шум в виде $\xi_t=\xi_t^{(0)}+\xi_t^{(1)}$. 
+% Здесь \(\xi_t^{(0)}\) является мартингал-разностью, тогда как \(\xi_t^{(1)}\) представляет собой остаточный член, контролируемый через условие эргодичности. Мартингальная часть оценивается так же, как и в независимом случае, с помощью неравенства Буркхольдера. Остаточный член оценивается при помощи алгебраического суммирования, оценки геометрической эргодичности и неравенства Минковского.
+% В результате та же схема рекурсивной оценки моментов остается применимой и в марковском случае, но с дополнительными константами, зависящими от \(\taumix\). 
+% Тем самым
+
+\begin{theorem}
+\label{thm:moments_markov}
+Пусть \(\{Z_t\}_{t \geq 0}\) образуют равномерно геометрически эргодичную  марковскую цепь с временем перемешивания \(\taumix\). Тогда, для любых \(t\ge0\) и \(p \ge 1\) выполнено
+\[
+\PE^{1/p}\big[\|\Delta_t\|^{p}\big] \leq \Cmoment_2 p^{{1+\beta}}\taumix\sqrt{\alpha_t}\eqsp,
+\]
+где \({\Cmoment_2}\) -- константа, зависящая от параметров задачи, но не зависящая от \(p\) и \(t\).
+\end{theorem}
+
+
+
+
+
+\begin{thebibliography}{9}
+\bibitem{robbins1951stochastic}
+H. Robbins and S. Monro.
+A stochastic approximation method.
+\textit{The Annals of Mathematical Statistics}, 22(3):400--407, 1951.
+
+\bibitem{borkar2008stochastic},
+  Borkar V. S. Stochastic approximation: a dynamical systems viewpoint.  
+\textit{Cambridge University Press, 2008. – Т. 100.}
+
+% \bibitem{Harvey2019}
+% N. J. A. Harvey, C. Liaw, Y. Plan, and S. Randhawa.
+% Tight analyses for non-smooth stochastic gradient descent.
+% \textit{Proceedings of Machine Learning Research}, 99:1579--1613, 2019.
+% Proceedings of the Thirty-Second Conference on Learning Theory.
+\bibitem{Juditsky2009}
+A. Juditsky, A. Nemirovski, G. Lan, and A. Shapiro.
+Robust stochastic approximation approach to stochastic programming.
+\textit{SIAM Journal on Optimization}, 19(4):1574--1609, 2009.
+  
+
+%\bibitem{Sheshukova2026}
+%M. Sheshukova, S. Samsonov, D. Belomestny, E. Moulines,
+%Q.-M. Shao, Z.-S. Zhang, and A. Naumov.
+%Gaussian approximation and multiplier bootstrap for stochastic gradient descent.
+%\textit{International Conference on Artificial Intelligence and Statistics}, 2026.
+
+\bibitem{rakhlin2012}
+A. Rakhlin, O. Shamir, and K. Sridharan.
+Making gradient descent optimal for strongly convex stochastic optimization. In \textit{Proceedings of the 29th International Conference on Machine Learning}, pages 1571--1578.
+\end{thebibliography}
+
+
+{\bf А.\,А.\,Наумов (A.\,A.\,Naumov)}
+
+Национальный исследовательский университет
+
+“Высшая школа экономики”
+
+% Математический институт им. В. А. Стеклова
+
+% Российской академии наук
+
+{\it E-mail}: anaumov@hse.ru
+
+{\bf А.\,С.\,Рубцов (A.\,S.\,Rubtsov)}
+
+Национальный исследовательский университет
+
+“Высшая школа экономики”
+
+{\it E-mail}: asrubtsov@hse.ru
+
+{\bf С.\,В.\,Самсонов (S.\,V.\,Samsonov)}
+
+Национальный исследовательский университет
+
+“Высшая школа экономики”
+
+{\it E-mail}: svsamsonov@hse.ru
+
+{\bf В.\,В.\,Ульянов (V.\,V.\,Ulyanov)}
+
+Национальный исследовательский университет
+
+“Высшая школа экономики”;
+
+Московский государственный университет 
+
+им. М. В. Ломоносова
+
+{\it E-mail}: vulyanov@hse.ru
+
+
+{\bf М.\,Е.\,Шешукова (M.\,E.\,Sheshukova)}
+
+Национальный исследовательский университет
+
+“Высшая школа экономики”
+
+{\it E-mail}: msheshukova@hse.ru
+
+\end{document}
+
+

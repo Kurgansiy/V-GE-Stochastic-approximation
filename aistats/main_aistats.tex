@@ -1,0 +1,1322 @@
+\documentclass[twoside]{article}
+
+\usepackage[accepted]{aistats2026}
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage[round]{natbib}
+\usepackage{wrapfig}
+\usepackage{subcaption}
+
+\input{../header.tex}
+\input{../def.tex}
+% If your paper is accepted, change the options for the package
+% aistats2026 as follows:
+%
+%\usepackage[accepted]{aistats2026}
+%
+% This option will print headings for the title of your paper and
+% headings for the authors names, plus a copyright note at the end of
+% the first column of the first page.
+
+% We also include a `preprint' option for non-anonymous preprints. 
+% Change the options for the package aistats2026 as follows:
+%
+%\usepackage[preprint]{aistats2026}
+%
+% This option will print headings for the title of your paper and
+% headings for the authors names, but does not print the copyright and 
+% venue note at the end of the first column of the first page.
+
+% If you set papersize explicitly, activate the following three lines:
+%\special{papersize = 8.5in, 11in}
+%\setlength{\pdfpageheight}{11in}
+%\setlength{\pdfpagewidth}{8.5in}
+
+% If you use the natbib package, activate the following three lines:
+%\usepackage[round]{natbib}
+%\renewcommand{\bibname}{References}
+%\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+
+% If you use BibTeX in apalike style, activate the following line:
+%\bibliographystyle{apalike}
+
+
+\begin{document}
+
+% If your paper is accepted and the title of your paper is very long,
+% the style will print as headings an error message. Use the following
+% command to supply a shorter title of your paper so that it can be
+% used as headings.
+%
+%\runningtitle{I use this title instead because the last one was very long}
+
+% If your paper is accepted and the number of authors is large, the
+% style will print as headings an error message. Use the following
+% command to supply a shorter version of the author names so that
+% they can be used as headings (for example, use only the surnames)
+%
+\runningauthor{ M. Sheshukova,  S. Samsonov,  D. Belomestny, E. Moulines, Q. Shao, Z. Zhang, A. Naumov}
+
+\twocolumn[
+
+\aistatstitle{Convergence Rates for Stochastic Gradient Descent under Error-Dependent Markovian Noise}
+
+\aistatsauthor{Marina Sheshukova \textsuperscript{1} \And  Sergey Samsonov   \textsuperscript{1} \And Alexey Naumov \textsuperscript{1,6}}
+
+\aistatsaddress{
+\textsuperscript{1}HSE University, 
+
+
+\textsuperscript{6}Steklov Mathematical Institute of Russian Academy of Sciences
+} 
+
+]
+
+\begin{abstract}
+
+\end{abstract}
+
+\section{INTRODUCTION}
+\label{sec:intro}
+\input{../introduction.tex}
+
+
+\section{MAIN RESULTS}
+
+\par 
+\paragraph{Assumptions.} We impose the following regularity conditions on the objective function $f$: 
+{
+\begin{assum}
+\label{assum:lipschitzness}
+    The operator \(F(\,\cdot,z)\) is \(L\)-Lipschitz, i.e. the following inequality holds for all \(\theta, \theta'\in\rset^d\) and all \(z\in\Zset\) :
+    \begin{align}
+        \|F(\theta,z) - F(\theta', z)\|\leq L\|z-z'\|\eqsp.
+    \end{align}
+\end{assum}
+\begin{assum}
+\label{assum:strong_convex}
+    The operator \(F(\cdot)\) is \(\mu\)-strongly monotone at \(\theta^\star\), i.e., the following inequality holds for all \(\theta,\in\rset^d\):
+    \begin{align}
+        \big\langle F(\theta) - F(\theta^\star), \theta - \theta^\star\big\rangle \geq \mu\|\theta - \theta^\star\|^2\eqsp.
+    \end{align}
+\end{assum}
+\begin{assum}
+\label{assum:boundneses_at_star}
+    The oracle \(F(\theta,\cdot)\) is bounded at the optimum \(\theta^\star\), i.e., there exists \(\sigma_\star\), such that the following inequality holds for all \(z\in\Zset\):
+    \begin{align}
+        \|F(\theta^\star, z)\|\leq \sigma_\star{\quad\|F(\theta^\star, z)\|_V\le \sigma_\star}\eqsp.
+    \end{align}
+\end{assum}
+\begin{assum}
+\label{assum:UGE}
+The sequence \(\{z_k\}_{k\in\nset}\) is a Markov chain taking values in a Polish space \((\Zset, \Zsigma)\) with Markov
+kernel \(\MKQ\) . Moreover, \(\MKQ\) admits \(\pi\) as a unique invariant distribution and is uniformly geometrically
+ergodic {\(V\)- geometrically ergodic}, that is, there exists \(\taumix\in\nset \), such that for any \(k\in \nset\), it holds that
+\begin{equation}
+ d_{\operatorname{tv}}\big( {\MKQ}^t(\,\cdot \mid z), {\pi} \bigr)
+   \;\leq\; \left(1/4\right)^{\lfloor t / \taumix \rfloor}\, .
+\end{equation}
+{
+\end{assum}
+\begin{assum}
+\label{assum:oracle}
+        The equation \(F(\theta) = 0\) has a unique solution \(\theta^\star\). Stochastic oracle is unbiased under stationary distribution \(\pi\), that is, 
+    \[ F(\theta) = \PE_{z\sim\pi} F(\theta, z) \]
+\end{assum}
+\begin{assum}
+\label{assum:steps}
+Step sizes $\{\alpha_{k}\}_{k \in \nset}$ have a form $\alpha_k = \frac{c_0}{(k+k_0)^{\omega}}$, where $\omega\in (\frac{1}{2}, 1)$ and the initialization parameter $k_0$ satisfies $k_0^{1-\omega}\geq 32/(\mu c_0)$. Moreover,  
+\begin{equation}
+\label{eq:k_0_lower_bound}
+\alpha_0\lesssim \eqsp,
+\end{equation}
+where ...
+\end{assum}
+}
+
+
+\textbf{Discussion.} 
+% As an example of a sequence $\zeta_k$ satisfying conditions (i) and (ii) in \Cref{ass:bound_noise}, consider the case where the stochastic estimates $F(\theta,\xi)$ satisfy:
+% \begin{enumerate}[noitemsep,nolistsep]
+%     \item $\PE[F(\theta,\xi)] = \nabla f(\theta)$ for all $\theta \in \rset^{d}$;
+%     \item $\PE^{1/p}[\norm{F(\theta,\xi) - F(\theta',\xi)}^p] \leq L \norm{\theta - \theta'}$.
+%     % and $\sup_{\theta} \norm{F(\theta,\xi) - F(\thetas,\xi)} \leq c_{\xi}$ for some $c_{\xi} > 0$.
+% \end{enumerate}
+% In this case, (i) and (ii) in \Cref{ass:bound_noise} hold with $\eta(\xi) = F(\thetas,\xi)$ and $g(\theta,\xi) = F(\theta,\xi) - F(\thetas,\xi) - \nabla f(\theta)$. Condition (ii) in \Cref{ass:bound_noise} is often imposed when studying averaged iterates; see \citep[Assumption~H2]{moulines2011non} and \citep{durmus2020biassgd,SheshukovaICLR}. It is also possible to adapt our arguments to the weaker assumption
+%     \begin{equation}
+%     \textstyle 
+%     \PE^{1/p}[\norm{g(\theta,\xi)-g(\theta',\xi)}^p]\leq L_2 \norm{\theta - \theta'}^\beta\eqsp,
+%     \end{equation}
+% for some $1/2<\beta < 1$, at the cost of a slower approximation rate. The boundary case $\beta=1/2$, which arises for example in quantile regression, is not covered by our analysis and requires different techniques. We refer to \citep{chen2023recursive, chen2025smoothed, caitime} for non-asymptotic results in this setting. Furthermore, our proof strategy remains applicable if only a fixed number of moments $p \ge 4$ (rather than $p = \log n$) is available, at the cost of a slower rate with respect to $n$ in the final estimates. Similarly, one can allow $L_2$ in \eqref{eq: g_bound_norm} to depend polynomially on $p$. In this case, our proof approach remains valid, but yields additional polynomial dependence on $\log n$ in the final rate of \Cref{th:bootstrap_validity}. 
+
+% The assumption \Cref{ass:bound_noise}-(iii) is crucial to establish high-order moment bounds:
+% \begin{equation}
+% \label{eq:hpd_bound_preliminary}
+% \textstyle 
+% \PE^{1/p}\!\left[\norm{\theta_k - \thetas}^{p}\right] 
+% \quad \text{and} \quad 
+% \PE^{1/p}\!\left[\norm{\theta_k^{\boot} - \thetas}^{p}\right] \eqsp,
+% \end{equation}
+% see \Cref{lem: high_prob_last_iter} in the Appendix. Our proof generalizes the argument of \citep[Theorem~4.1]{harvey2019tight}, which requires the noise variables $\zeta_k$ in \eqref{eq:sgd_recursion_main_new} to be almost surely bounded. This argument was later generalized in \citep{madden2024high} to the setting where $\zeta_k$ is conditionally sub-Gaussian given $\F_{k-1} = \sigma(\theta_i, i \leq k-1)$, with variance proxy uniformly (in $\theta$) bounded by a constant factor. This is exactly the setting considered in \Cref{ass:bound_noise}-(iii). Such an assumption is widely used in the literature; see \citep{nemirovski2009robust,hazan2014beyond} and the remarks in \citep{harvey2019tight}. We believe that this assumption can be generalized for sub-Weibull noise setting (see \citep[Definition~5]{madden2024high}), at the expense of additional technicalities (see \citep[Theorem~9]{madden2024high}). Some of the authors considering bounds of type \eqref{eq:hpd_bound_preliminary}, such as \citet{rakhlin2012making}, imposed the stronger assumption that $\sup_{\theta \in \rset^{d}}\norm{F(\theta,\xi)}$ is almost surely bounded. A less restrictive approach might be to consider updates involving gradient clipping; see, e.g., \citep{sadiev2023high}, or a version of SGD algorithm with projections as in \citep{rakhlin2012making}. 
+
+
+
+
+
+
+
+\paragraph{Discussion of assumptions}
+ % Most of the theoretical assumptions used in our analysis (namely, \Cref{ass:L-smooth}, \Cref{ass:bound_noise}(i,ii), \Cref{ass:hessian_Lipschitz_ball}) are standard in the stochastic approximation literature and are of the same nature as the conditions appearing in the classical Polyak--Juditsky CLT \citep{polyak1992acceleration}. Similar assumptions are also routinely used in several recent works on non-asymptotic analysis of stochastic approximation \citep{li2022root, shao2022berry, SheshukovaICLR}. The additional assumptions \Cref{ass:bound_noise}(iii), \Cref{ass:bound_bootstap_weights}, and \Cref{ass:step_size_new_boot} are required to obtain high-probability guarantees for the last SGD iterate, while \Cref{ass:n_lower_bound} ensures that $\lambda_{\min}(\Sigma_n^{\boot})$ is separated from zero with high probability.
+
+
+
+
+
+
+{\subsection{Moment bounds}}
+Note that \eqref{eq:sgd_recursion_main} can be written in the form 
+\begin{align}
+\Delta_{t+1}
+&= \Delta_t - \alpha_t {F}(\theta_t) - \alpha_t \xi_t\eqsp,
+\end{align}
+where \(\Delta_t = \theta_t - \theta^\star\) and the noise term is defined by
+\begin{align}
+\label{eq:xi_t_definition}
+\xi_t &= F(\theta^\star, z_t)
++ \bigl\{F(\theta_t, z_t) - F(\theta^\star, z_t)\bigr\}\\
+&\quad + \bigl\{{F}(\theta^\star) - {F}(\theta_t)\bigr\}.
+\end{align}
+Here we used \({F}(\theta^\star)=0\).  In \Cref{lem:xi_t_bound}, we control the noise \(\xi_t\) in terms of a universal constant
+and the deviation from \(\theta^\star\). We note that the possible growth of the
+noise term with respect to \(\theta_t\) is standard  in
+general SA schemes. 
+
+\begin{lemma}
+\label{lem:xi_t_bound}
+Assume that \Cref{assum:lipschitzness}--\Cref{assum:steps} hold. Then,
+the noise term \(\xi_t\) satisfy the bound
+\begin{align}
+\|\xi_t\|^2
+\leq \Cxi(1+ \|\theta_t - \theta^\star\|^2) \eqsp,
+\end{align}
+where
+\(
+\Cxi = 3\sigma_\star^2
+\vee 6L^2 .
+\)
+\end{lemma}
+
+Define scalar products \(\gprod{m}{n} = \prod_{j=m}^n(1 - \mu\alpha_j)\),
+% \begin{align}
+% \label{eq:gprod_definition}
+%     \gprod{m}{n} = \prod_{j=m}^n(1 - \mu\alpha_j)\eqsp,
+% \end{align}
+with the convention that empty products equal \(1\).
+In our proof, we proceed with the framework based on the reduction of Markov chains to martingales via the Poisson equation, see \cite[Chapter 21]{douc:moulines:priouret:soulier:2018}. Specifically, we decompose the noise into two components:
+\begin{align}
+    \xi_t = \xi_t^{(0)} + \xi_t^{(1)}\eqsp.
+\end{align}
+The first component, \(\xi_t^{(0)}\), forms a martingale-difference sequence, whereas the second component, \(\xi_t^{(1)}\), is a "smaller" residual. Explicit expressions for \(\xi_t^{(0)}\) and \(\xi_t^{(1)}\) are provided in \eqref{eq:xi_1_2_definitions}. This decomposition naturally arises in the stochastic approximation literature, see e.g. \cite{kaledin2020finite}. 
+
+The following lemma provides a recursive bound on the squared error in terms of a transient term, a martingale noise component, and a Markovian noise component. See \Cref{sec:proof_of_moments} for the proof.
+
+\begin{lemma}
+\label{lem:square_error_rec}
+Assume that \Cref{assum:lipschitzness}--\Cref{assum:steps} hold. Then,
+    for all \(t\geq 0\),
+    \begin{align}
+    \|\Delta_{t+1}\|^2 &\leq  
+     \alpha_t\Big(\frac{16\Cxi^2}{\mu} + \frac{\|\Delta_0\|^2}{\alpha_0}\Big)\\
+     &\quad - 2\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(0)} + \xi_j^{(1)}\rangle \eqsp,
+    \end{align}
+where \(\Cxi\) is defined in \Cref{lem:xi_t_bound}.
+\end{lemma}
+Denote the error moments by
+\[
+\moment{t}{p} = \PE^{2/p}\!\left[\|\Delta_t\|^{2p}\right]\eqsp.
+\]
+We note that \(\moment{t}{p}\) is a non-homogeneous fourth-order quantity. This definition is motivated by the recursive inequality in \Cref{lem:square_error_rec}.
+We proceed as follows. Applying Minkowski's inequality to the result of \Cref{lem:square_error_rec}, we reduce the problem to estimating the moments of the martingale and Markovian components. For the martingale component, we apply the Burkholder inequality, while the moments of the Markovian term are controlled via algebraic manipulations combined with Minkowski's inequality. As a result, we obtain a recursive bound on \(\moment{t+1}{p}\) in terms of \(\{\moment{j}{p}\}_{j=0}^t\). Solving this recursion yields the desired bound.
+\begin{theorem}
+\label{thm:moments}
+   Assume that \Cref{assum:lipschitzness}--\Cref{assum:steps} hold. Then, for any $t>0$ and $p \ge 2$, it holds that
+\[\moment{t+1}{p} \le \Cmoment p^4\alpha_t^2\eqsp,\]
+where \(\Cmoment\) is defined in \Cref{lem:union_recursion}.
+\end{theorem}
+\paragraph{Proof sketch.}
+Applying Minkowski's inequality to the result of \Cref{lem:square_error_rec} and
+substituting results from \Cref{lem:xi_0_bound} and \Cref{lem:xi_1_bound} into the above bound leads to the following recursion inequality
+\begin{align}
+    \moment{t+1}{p} \leq C_0(\alpha_t/\alpha_0)^2 +   C_1\alpha_t^2 + p^2C_2\sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2 \Big( \sqrt{\moment{j}{p}} + {\moment{j}{p}}\Big)\eqsp,
+\end{align}
+where the explicit values of the problem-dependent constants \(C_0, C_1\) and \(C_2\) are provided in \eqref{eq:C_i_definitions}.
+We prove the claim by induction. The base  of induction follows from the definition of \(\Cmoment\). Assume that 
+\begin{align}
+\moment{j}{p}\leq p^4\Cmoment\alpha_j^2
+\end{align}
+holds for all \(j \le t\). We now verify the bound for \(j=t+1\). Indeed,
+\begin{align}
+    \moment{t+1}{p} &\leq C_0(\alpha_t/\alpha_0)^2 +   C_1\alpha_t^2 + p^2C_2\sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2 \Big( \sqrt{\moment{j}{p}} + {\moment{j}{p}}\Big)\\
+    &\overset{(a)}{\le} C_0(\alpha_t/\alpha_0)^2 +  C_1\alpha_t^2 + p^4C_2\sqrt{\Cmoment}\sum_{j=0}^{t}\alpha_j^3\gprod{j+1}{t}^2  +  p^6C_2\Cmoment\sum_{j=0}^{t}\alpha_j^4\gprod{j+1}{t}^2 \\
+    &\overset{(b)}{\leq} C_0(\alpha_t/\alpha_0)^2 +   C_1\alpha_t^2 +\frac{ 16p^4C_2\sqrt{\Cmoment}\alpha_t^2}{\kappa}  +  \frac{16p^6C_2\Cmoment\alpha_t^3}{\kappa}\eqsp,
+\end{align}
+where step \((a)\) uses induction assumption \eqref{eq:induction_assumption}, step \((b)\) uses \Cref{lem:rate_of_convergence}. To complete the induction step, we bound each term in
+\eqref{eq:indiction_reducing} by  \(\frac{p^4\Cmoment}{4}\). This is guaranteed under \Cref{assum:steps} together with a suitable choice of \(\Cmoment\); see \Cref{lem:union_recursion}.
+
+
+
+
+\section*{Acknowledgment}
+
+\clearpage
+\newpage
+
+% Acknowledgments---Will not appear in anonymized version
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\clearpage
+\appendix
+\thispagestyle{empty}
+
+% Supplementary material: To improve readability, you must use a single-column format for the supplementary material.
+\onecolumn
+
+
+
+
+
+
+\section{Proof of \Cref{thm:moments}}
+\paragraph{Poisson decomposition.} We start this section with a justification of Poisson framework. In \eqref{eq:xi_t_definition} we define noise sequence \(\xi_t\). Define now, in general, map \(\xi : \rset^d\times \Zset\to \rset^d\) by
+\begin{align}
+    \xi(\theta, z) = F(\theta, z) - F(\theta).
+\end{align}
+With this notation \(\xi_t = \xi(\theta_t, z_t)\). Moreover, by \Cref{assum:oracle}, \(\PE_{z\sim\pi}\xi(\theta, z) = 0\) for all \(\theta\in\rset^d\)
+\label{sec:proof_of_moments}.
+Recall that the Poisson equation (see \cite[Chapter 21]{douc:moulines:priouret:soulier:2018})
+\begin{equation}
+\label{eq:pois_solution_equation}
+\pois{f}{} -  {\MKQ} \pois{f}{} = f - \E_{\pi}[f]\eqsp, 
+\end{equation}
+under Assumption \Cref{assum:UGE} has a unique solution for any bounded measurable $f$, which is given by the formula 
+\begin{align}
+\label{eq:poisson_solution}
+\pois{f}{} = \sum_{k=0}^{\infty}\left(\MKQ^{k}f - \E_{\pi}[f]\right)\eqsp.
+\end{align}
+Moreover, using  \Cref{assum:UGE}, one can show that $\pois{f}{}$ is also bounded.
+
+\begin{lemma}(Lemma 5 in \cite{rubtsov2026gaussian})
+\label{lem:poisson_transform_uniform_bound}
+Suppose that \Cref{assum:UGE} holds. Let \(f:\Zset\to\mathbb R^d\) be such that
+\(
+\mathbb E_{\pi}[f(z)] = 0\) and 
+\(\sup_{z\in\Zset}\|f(z)\| < \infty\).
+Define the Poisson transform of \(f\) by \eqref{eq:poisson_solution}.
+Then \(\pois{f}{}(z)\) is well-defined and satisfies the uniform bound
+\[
+\sup_{z\in\Zset}\|g^f(z)\|
+\le
+\frac{8}{3}\taumix \sup_{z\in\Zset}\|f(z)\|.
+\]
+\end{lemma}
+% \begin{proof}
+% Since \(\mathbb E_{\mu}[f(Z)]=0\), for every \(z\in\mathcal Z\) and \(t\ge 0\),
+% \[
+% \MKQ^{t}f(z)
+% =
+% \int_{\mathcal Z} f(z')
+% \big(
+% \bar{\MKQ}^{t}(dz'\mid z)-\mu(dz')
+% \big).
+% \]
+% Hence, using the total variation measure and \Cref{assum:UGE},
+% \[
+% \left\|
+% \bar{\MKQ}^{t}f(z)
+% \right\|
+% \le
+% 2a\,
+% d_{\operatorname{tv}}
+% \bigl(
+% \bar{\MKQ}^{t}(\cdot\mid z),\mu \bigr)\le 
+% 2a
+% \left(1/4\right)^{\lfloor t/\taumix\rfloor}
+% \eqsp.
+% \]
+% Therefore,
+% \begin{align}
+% \|g^f(z)\|
+% &\le
+% \sum_{t=0}^{\infty}
+% \big\|
+% \bar{\MKQ}^{t}f(z)
+% \big\| \le
+% 2a
+% \sum_{k=0}^{\infty}
+% \left(\frac14\right)^{\lfloor k/\taumix\rfloor}\le
+% \frac{8}{3}a\,\taumix \eqsp.
+% \end{align}
+% Taking the supremum over \(z\in\mathcal Z\) completes the proof.
+% \end{proof}
+Now, to apply \Cref{lem:poisson_transform_uniform_bound}, we shall verify that for each \(\theta\in\rset^d\), the  function \(\xi(\theta, \cdot)\) is uniformly bounded over \(\Zset\). This is done in \Cref{lem:xi_uniform_bound}
+
+\begin{lemma}
+\label{lem:xi_uniform_bound}
+Assume that \Cref{assum:lipschitzness}--\Cref{assum:UGE} hold. Then,
+the function \(\xi(\theta, z)\) satisfies the bound
+\begin{align}
+\|\xi(\theta, z)\|
+\leq \Cxi(1+ \|\theta - \theta^\star\|) \eqsp,
+\end{align}
+where \(\Cxi := \sigma^\star + 2L\).
+\end{lemma}
+
+\begin{proof}
+We first extract the noise at \(\theta^\star\):
+\begin{align}
+    \xi(\theta, z) 
+    = F(\theta^\star, z)
++ \bigl(F(\theta, z) - F(\theta^\star, z)\bigr) + \bigl({F}(\theta^\star) - {F}(\theta)\bigr).
+\end{align}
+By \Cref{assum:boundneses_at_star}, we have \(
+    \|F(\theta^\star, z )\|\leq \sigma^{\star}\). Moreover, \Cref{assum:lipschitzness} gives 
+\begin{align}
+&\left\|
+\bigl(F(\theta, z) - F(\theta^\star, z)\bigr)
++
+\bigl({F}(\theta^\star) - {F}(\theta)\bigr)
+\right\| \leq
+2L\|\theta - \theta^\star\| \eqsp.
+\end{align}
+These competes the proof.
+\end{proof}
+We are ready to formulate exact Poisson decomposition. Fix \(\theta\in\rset^d\).  \Cref{lem:xi_uniform_bound} gives unoform bound on \(\xi(\theta, \cdot)\) over \(\Zset\). Then, solution \(\pois{\xi}{}(\theta, \cdot)\) of Poisson equation exists and satisfies the uniform bound
+\begin{align}
+\label{eq:g_xi_uniform}
+    \sup_{z\in\Zset}\|\pois{\xi}{}(\theta, z)\| \leq \frac{8}{3}\taumix \Cxi (1 + \|\theta - \theta^\star\|)\eqsp.
+\end{align}
+
+The above lemma allows us to decompose the Markovian noise as
+\(
+\xi_t = \xi_t^{(0)} + \xi_t^{(1)}
+\),
+where
+    \begin{align}
+    \label{eq:xi_1_2_definitions}
+    \begin{cases}
+        \xi_{t}^{(0)} = \pois{\xi}{}(\theta_t, z_{t+1}) - \MKQ \pois{\xi}{}(\theta_t, z_t) \eqsp,\\[0.75em]
+        \xi_{t}^{(1)} = \pois{\xi}{}(\theta_t, z_t) - \pois{\xi}{}(\theta_t, z_{t+1})\eqsp,
+    \end{cases}
+\end{align}
+
+
+
+Next, we prove \Cref{lem:square_error_rec}, an important intermediate step in
+the proof of \Cref{thm:moments}. This lemma bounds \(\|\Delta_{t+1}\|^2\) in
+terms of the cross terms \(\langle \Delta_j,\xi_j^{(0)}\rangle\) and
+\(\langle \Delta_j,\xi_j^{(1)}\rangle\).
+\paragraph{Proof of \Cref{lem:square_error_rec}}.
+\begin{proof}
+We first expand the squared error:
+    \begin{align}
+\label{eq:delta_first_step}
+\|\Delta_{t+1}\|^2  &= \big\langle  \Delta_t - \alpha_t F(\theta_t, z_t), \Delta_t - \alpha_t F(\theta_t, z_t) \big\rangle\\
+        &=\|\Delta_t\|^2 - 2\alpha_t \langle \Delta_t, F(\theta_t) + \xi_t \rangle + \alpha_t^2 \|F(\theta_t, z_t)\|^2\\
+        &= \|\Delta_t\|^2 - 2\alpha_t\langle\Delta_t,  F(\theta_t)\rangle - 2\alpha_t \langle \Delta_t, \xi_t \rangle + \alpha_t^2 \|F(\theta_t, z_t)\|^2 \eqsp. 
+\end{align}
+By \Cref{assum:strong_convex}, we have
+\begin{align}
+    \langle\Delta_t,  F(\theta_t)\rangle\geq \mu\|\Delta_t\|^2\eqsp.
+    \end{align}
+Moreover, by \Cref{assum:lipschitzness} and \Cref{lem:xi_uniform_bound},
+\begin{align}
+\label{eq:F_uniform_bound}
+     \quad \|F(\theta_t, z_t)\|^2 \leq 2\| F(\theta_t) -  F(\theta^\star)\|^2 + 2\|\xi_t\|^2 \leq 2L^2\|\Delta_t\|^2 + 4\Cxi^2(1 + \|\Delta_t\|^2)\eqsp.
+\end{align}
+{
+\begin{align}
+     \|F(\theta_t, z_t)\|^2 \leq 2\| F(\theta_t, z_t) -  F(\theta^\star, z_t)\|^2 + 2\|F(\theta^\star, z_t)\|^2 \leq 2L^2\|\Delta_t\|^2 + 2\|F(\theta^\star, z_t)\|^2\eqsp.
+\end{align}
+}
+Substituting these estimates into \eqref{eq:delta_first_step}, we obtain
+\begin{align}
+ \|\Delta_{t+1}\|^2&\leq (1 - 2\mu\alpha_t + 2\alpha_t^2(L^2 + 2\Cxi^2))\|\Delta_t\|^2 - 2\alpha_t \langle \Delta_t, \xi_t \rangle + 2\alpha_t^2 \Cxi\\
+        &\leq  (1 - \mu\alpha_t)\|\Delta_t\|^2 - 2\alpha_t \langle \Delta_t, \xi_t \rangle  + 4\alpha_t^2\Cxi^2\eqsp,
+    \end{align}
+where the last step uses \Cref{assum:steps}.
+Unrolling the recursion up to \(t=0\) and decomposing \(\xi_t = \xi_t^{(0)} + \xi_t^{(1)}\), we get
+\begin{align}
+    \|\Delta_{t+1}\|^2 &\leq \gprod{0}{t}\|\Delta_0\|^2 - 2\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(0)}\rangle - 2\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(1)}\rangle + 4\Cxi^2\sum_{j=0}^t\alpha_j^2\gprod{j+1}{t}\\
+    &\leq \gprod{0}{t}\|\Delta_0\|^2 - 2\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(0)}\rangle - 2\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(1)}\rangle + \frac{16\Cxi^2\alpha_t}{\mu}\eqsp,
+\end{align}
+where the last inequality follows from
+\Cref{lem:rate_of_convergence} 
+and the
+definition of \(\gprod{m}{n}\)
+% in \eqref{eq:gprod_definition}
+. Finally, we use \Cref{lem:P_alpha_ineq} and obtain \(\alpha_0\gprod{1}{t}\leq \alpha_t\), and hence \(\gprod{0}{t}\|\Delta_0\|^2\leq \alpha_t\alpha_0^{-1}\|\Delta_0\|^2\). Substituting into the above bound yields the statement of the lemma.
+\end{proof}
+Next, \Cref{lem:xi_0_bound} and \Cref{lem:xi_1_bound} allow us to close the
+estimate in \Cref{lem:square_error_rec} in terms of \(\moment{j}{p}\).
+
+\begin{lemma}
+Assume that \Cref{assum:lipschitzness}--\Cref{assum:steps} hold. Then, for all \(t\geq 0\)
+\label{lem:xi_0_bound}
+    \begin{align}
+\PE^{2/p}\Big[\Big\|\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle\Delta_j, \xi_j^{(0)}\rangle\Big\|^{p}\Big] \lesssim  p^2\taumix^2\Cxi^2\sum_{j=0}^t \alpha_j^2\gprod{j+1}{t}^2\left(\sqrt{\moment{j}{p}} + \moment{j}{p}\right)\eqsp.
+    \end{align}
+\end{lemma}
+\begin{proof}
+    Denote by \( \mathcal{F}_j = \sigma( z_0, \ldots,  z_j) \)  
+the sigma-algebra generated by all observations up to time \( j \). The noise \(\xi_j^{(0)}\)  is \(\mathcal{F}_{j+1}\)-measurable. Moreover, by construction, the sequence \(\xi_j^{(0)}\) forms a martingale difference sequence with respect to the filtration \(\{\mathcal{F}_j\}_{j=0}^{t}\): \(\E[\xi_j^{(0)}\mid \mathcal{F}_{j}] = 0\). Burkholder’s inequality \cite[Theorem 8.6]{osekowski} gives
+    \begin{align} \PE^{2/p}\Big[\Big\|\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(0)}\rangle\Big\|^{p}\Big]  &\leq p^2\sum_{j=0}^t \PE^{2/p}[\|\alpha_j\gprod{j+1}{t}\langle \Delta_j, \xi_j^{(0)}\rangle\|^{p}]\\
+        &\quad\leq p^2\sum_{j=0}^t           \alpha_j^2\gprod{j+1}{t}^2\PE^{2/p}[\|\Delta_j\|^p\|\xi_j^{(0)}\|^p]\label{eq:mideq}\eqsp.
+    \end{align}
+Observation \eqref{eq:g_xi_uniform} gives \(\|\xi_j^{(0)}\|\|\Delta_j\|\lesssim \taumix{\Cxi}(\|\Delta_j\| + \|\Delta_j\|^2)\) we get
+
+\begin{align}
+\label{eq:lyapunov_application}
+    \PE^{2/p}[\|\Delta_j\|^p\|\xi_j^{(0)}\|^p]&\lesssim \Cxi^2\taumix^2\PE^{2/p}[(\|\Delta_j\| + \|\Delta_j\|^2)^p]\\
+    &\lesssim  2\Cxi^2\taumix^2\big(\PE^{2/p}[\|\Delta_j\|^p] +\PE^{2/p}[\|\Delta_j\|^{2p}]\big)\\
+    &\overset{(a)}{\lesssim} \Cxi^2\taumix^2\PE^{1/p}[\|\Delta_j\|^{2p}] + \Cxi\taumix^2\PE^{2/p}[\|\Delta_j\|^{2p}]\\
+    &= \Cxi^2 \taumix^2\big(\sqrt{\moment{j}{p}} + \moment{j}{p}\big)\eqsp,
+\end{align}
+where \((a)\) follows from the Lyapunov inequality.
+Thus we can continue \eqref{eq:mideq} as 
+\begin{align}
+\PE^{2/p}\Big[\Big\|\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(0)}\rangle\Big\|^{p}\Big]  \lesssim p^2\Cxi^2\taumix^2\sum_{j=0}^t \alpha_j^2\gprod{j+1}{t}^2\left(\sqrt{\moment{j}{p}} + \moment{j}{p}\right)\eqsp.
+\end{align}
+\end{proof}
+\Cref{lem:discret_ibp} provides a standard discrete integration-by-parts identity.
+We state it for completeness.
+
+\begin{lemma}
+\label{lem:discret_ibp}
+Let \((v_j)_{j=0}^{t}\) and \((A_j)_{j=0}^{t+1}\) be sequences of vectors. Then
+\begin{align}
+\sum_{j=0}^t
+\big\langle v_j, A_{j} - A_{j+1} \big\rangle
+&=
+\big\langle v_0, A_0 \big\rangle - \big\langle v_t, A_{t+1} \big\rangle
++
+\sum_{j=1}^{t}
+\big\langle  v_j - v_{j-1}, A_j \big\rangle .
+\end{align}
+\end{lemma}
+\begin{lemma}
+\label{lem:xi_1_bound}
+Assume that \Cref{assum:lipschitzness}--\Cref{assum:steps} hold. Then, for all \(t\geq 0\)
+\begin{align}
+\PE^{2/p}\Big[\Big\|\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(1)}\rangle\Big\|^{p}\Big] &\lesssim  \Com\taumix^2  \Cxi^2\sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2 \Big( \sqrt{\moment{j}{p}} + {\moment{j}{p}}\Big) \\
+&+ \frac{\Cxi^2\taumix^2 \alpha_t^2}{\kappa^2}\eqsp,
+\end{align}
+where \(\Com = \sum_{j=0}^{\infty}\alpha_j^2\).
+\end{lemma}
+\begin{proof}
+We first note that under \Cref{assum:steps}, we have \(\omega\in(1/2,1)\). Hence,
+\(\Com<\infty\), and this constant depends only on \(\omega\) and \(c_0\). Define for simplicity \(\pois{\xi}{t} = \pois{\xi}{}(\theta_t, z_t)\).
+By \eqref{eq:g_xi_uniform}, we obtain
+\begin{align}
+\label{eq:Pgxi_bound}
+    \|\pois{\xi}{j}\|\lesssim\taumix{\Cxi}(1 + \|\Delta_j\|)\eqsp.
+\end{align}
+We first recall definition of \(\xi_t^{(1)}\) given in \eqref{eq:xi_1_2_definitions}:
+\begin{align}
+    \xi_{t}^{(1)} = \pois{\xi}{}(\theta_t, z_t) - \pois{\xi}{}(\theta_t, z_{t+1})\eqsp.
+\end{align}
+In order to directly apply \Cref{lem:discret_ibp}, we decompose \(\xi_t^{(1)}\) as follows:
+\begin{align}
+    \xi_t^{(1)} = \big(\pois{\xi}{t} - \pois{\xi}{t+1} \big) + \pois{\xi}{}(\theta_{t+1}, z_{t+1} ) - \pois{\xi}{}(\theta_t, z_{t+1})\eqsp.
+\end{align}
+By \Cref{lem:discret_ibp} with \(v_j = \alpha_j \gprod{j+1}{t}\Delta_j\) and \(
+A_j =  \pois{\xi}{j}\),
+\begin{align}
+ \sum_{j=0}^t
+\alpha_j \gprod{j+1}{t}
+\big\langle \Delta_j,  \pois{\xi}{j} -  \pois{\xi}{j+1}\big\rangle &=
+\alpha_0\gprod{1}{t}
+\big\langle \Delta_0,  \pois{\xi}{0} \big\rangle - \alpha_t\big\langle\Delta_t, \pois{\xi}{t+1}\big\rangle
+ + \sum_{j=1}^{t}
+\left(
+\alpha_j \gprod{j+1}{t} - \alpha_{j-1}\gprod{j}{t}
+\right)
+\big\langle \Delta_j,  \pois{\xi}{j} \big\rangle \\
+&+
+\sum_{j=1}^{t}
+\alpha_{j-1}\gprod{j}{t}
+\big\langle
+\Delta_{j}-\Delta_{j-1},
+ \pois{\xi}{j}
+\big\rangle .
+\end{align}
+We now analyze the coefficient term:
+\begin{align}
+    |\alpha_{j}\gprod{j+1}{t} - \alpha_{j-1}\gprod{j}{t}|
+    &= |\alpha_{j} - \alpha_{j-1} + \mu\alpha_j\alpha_{j-1}|\gprod{j+1}{t}\lesssim \alpha_j^2\gprod{j+1}{t}\eqsp,
+\end{align}
+where the last inequality follows from \Cref{lem:alpha_delta}, which gives
+\(|\alpha_j-\alpha_{j-1}|\lesssim \alpha_j^2\).
+Then, by Minkowski's inequality,
+\begin{align}
+\PE^{2/p}\Big[\Big|\sum_{j=0}^t
+\alpha_j \gprod{j+1}{t}
+\big\langle \Delta_j, \xi_j^{(1)} \big\rangle\Big|^p\Big]
+&\lesssim
+\alpha_t^2
+\PE^{2/p}\Big[
+\big|\big\langle \Delta_t, \pois{\xi}{t+1} \big\rangle\big|^p
+\Big]
++
+\alpha_0^2\gprod{1}{t}^2\PE^{2/p}\Big[
+\big|
+\big\langle \Delta_0, \pois{\xi}{0} \big\rangle
+\big|^p
+\Big]
+\\
+&\quad+
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_j^2\gprod{j+1}{t}
+\PE^{1/p}\Big[
+\big|\big\langle \Delta_j, \pois{\xi}{j} \big\rangle\big|^p
+\Big]
+\Bigg)^2
+\\
+&\quad+
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}\gprod{j}{t}
+\PE^{1/p}\Big[
+\big|
+\big\langle
+\Delta_j-\Delta_{j-1},
+\pois{\xi}{j}
+\big\rangle
+\big|^p
+\Big]
+\Bigg)^2
+\\
+&\quad+
+\Bigg(
+\sum_{j=0}^{t}
+\alpha_j\gprod{j+1}{t}
+\PE^{1/p}\Big[
+\big|
+\big\langle
+\Delta_j,
+\pois{\xi}{}(\theta_{j+1},z_{j+1})
+-
+\pois{\xi}{}(\theta_j,z_{j+1})
+\big\rangle
+\big|^p
+\Big]
+\Bigg)^2
+\eqsp .
+\end{align}
+From the Cauchy--Schwarz inequality and the bound
+\(\sum_{j=0}^t\alpha_j^2\le \Com\), we deduce
+\begin{align}
+\PE^{2/p}\Big[\big|\sum_{j=0}^t
+\alpha_j \gprod{j+1}{t}
+\big\langle \Delta_j, \xi_j^{(1)} \big\rangle\big|^p\Big]
+&\lesssim
+\alpha_t^2
+\PE^{2/p}\Big[
+\big|\big\langle \Delta_t,  \pois{\xi}{t+1} \big\rangle\big|^p
+\Big]
++
+\alpha_0^2\gprod{1}{t}^2\PE^{2/p}\Big[
+\big|
+\big\langle \Delta_0,  \pois{\xi}{0} \big\rangle
+\big|^p
+\Big]
+\tag*{\((T_1)\)}
+\\
+&\quad+
+\Com\sum_{j=1}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\PE^{2/p}\Big[
+\big|\big\langle \Delta_j,  \pois{\xi}{j} \big\rangle\big|^p
+\Big]
+\tag*{\((T_2)\)}
+\\
+&\quad+
+\Com\sum_{j=1}^{t}
+\gprod{j}{t}^2
+\PE^{2/p}\Big[
+\big|
+\big\langle
+\Delta_j-\Delta_{j-1},
+\pois{\xi}{j}
+\big\rangle
+\big|^p
+\Big]
+\tag*{\((T_3)\)}
+\\
+&\quad+
+\Com\sum_{j=0}^{t}
+\gprod{j+1}{t}^2
+\PE^{2/p}\Big[
+\big|
+\big\langle
+\Delta_j,
+\pois{\xi}{}(\theta_{j+1}, z_{j+1})
+-
+\pois{\xi}{}(\theta_j, z_{j+1})
+\big\rangle
+\big|^p
+\Big]
+\tag*{\((T_4)\)}
+\eqsp .
+\end{align}
+We now bound each term separately.
+\paragraph{Bound for \(T_1\).} By \eqref{eq:Pgxi_bound}, we have
+\(
+\|  \pois{\xi}{t} \|\|\Delta_t\|
+\lesssim
+\taumix{\Cxi}(\|\Delta_t\| + \|\Delta_t\|^2)
+\).
+Using the same argument as in \eqref{eq:lyapunov_application}, we obtain
+\begin{align}
+    \alpha_t^2
+\PE^{2/p}[\|\big\langle \Delta_t,  \pois{\xi}{t} \big\rangle \|^p] &\lesssim \alpha_t^2\Cxi^2 \taumix^2\big(\sqrt{\moment{t}{p}} + \moment{t}{p}\big)\eqsp.
+\end{align}
+Analogously, 
+\begin{align}
+    \PE^{2/p}[\|\alpha_0\gprod{1}{t}
+\big\langle \Delta_0,  \pois{\xi}{0} \big\rangle \|^p]\lesssim\alpha_0^2\gprod{1}{t}^2 \Cxi^2 \taumix^2\big(\sqrt{\moment{0}{p}} + \moment{0}{p}\big)\eqsp.
+\end{align}
+The contribution of \(T_1\) is grouped with the summation term arising from \(T_2\) in the final bound.
+\paragraph{Bound for \(T_2\).}
+Observe that, by \eqref{eq:Pgxi_bound},
+\begin{align}
+\big|
+\big\langle \Delta_j, \pois{\xi}{j} \big\rangle
+\big|
+\lesssim
+\taumix \Cxi(\|\Delta_j\| + \|\Delta_j\|^2)\eqsp.
+\end{align}
+Substituting this bound into \(T_2\), we get
+\begin{align}
+T_2
+&\lesssim
+\Com \Cxi^2\taumix^2
+\sum_{j=1}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\PE^{1/p}[\|\Delta_j\|^p]
++
+\PE^{1/p}[\|\Delta_j\|^{2p}]
+\Big)^2
+\\
+&\overset{(a)}{\lesssim}
+\Com \Cxi^2\taumix^2
+\sum_{j=1}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\PE^{1/p}[\|\Delta_j\|^{2p}]
++
+\PE^{2/p}[\|\Delta_j\|^{2p}]
+\Big)
+\\
+&\overset{(b)}{\lesssim}
+\Com \Cxi^2\taumix^2
+\sum_{j=1}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\sqrt{\moment{j}{p}}+\moment{j}{p}
+\Big)\eqsp .
+\end{align}
+Here, \((a)\) follows from Lyapunov's inequality and \((b)\) follows from the definition of \(\moment{j}{p}\).
+\paragraph{Bound for \(T_3\).}
+Note that, by \Cref{assum:lipschitzness} and \Cref{lem:xi_uniform_bound},\eqref{eq:F_uniform_bound} we have
+\begin{align}
+\label{eq:Delta_Delt}
+    \|\Delta_{j+1} - \Delta_j\| &=\|\theta_{j+1} - \theta_j\| = \alpha_j\|F(\theta_j, z_j)\|\\
+    &\leq \alpha_j\|F(\theta_j, z_j) - F(\theta^\star, z_j)\|  + \alpha_j\|F(\theta^\star, z_j)\|\\
+    &\leq \alpha_j L\|\Delta_j\| + \alpha_j\sigma_{\star}\eqsp.
+\end{align}
+Hence,
+\begin{align}
+     \|\Delta_{j} - \Delta_{j-1}\|\| \pois{\xi}{j} &\|\leq \alpha_{j-1}(L\|\Delta_{j-1}\| + \sigma_{\star}){\Cxi}\taumix(1 + \|\Delta_j\|)\\
+     &= \alpha_{j-1}{\Cxi}\taumix(\sigma_{\star} + (3+\sigma_{\star})\|\Delta_j\| + 3\|\Delta_j\|^2)\\
+     &\lesssim \alpha_[j-1]{\Cxi}\taumix (1+\|\Delta_j\| + \|\Delta_j\|^2)\eqsp.
+\end{align}
+Substituting the above bound into \(T_3\) and applying Minkowski's inequality we obtain
+\begin{align}
+    &\PE^{2/p}\Big[\|\sum_{j=0}^{t-1}
+\alpha_{j+1}\gprod{j+2}{t}
+\big\langle
+\Delta_{j+1}-\Delta_j,
+\MKQ \pois{\xi}{j}
+\big\rangle\|^p\Big]\\
+&\qquad \lesssim \Cxi^2\taumix^2 \Big(\sum_{j=0}^{t-1}\alpha_j^2\gprod{j+1}{t}\Big(1 + \PE^{1/p}[\|\Delta_j\|^p] + \PE^{1/p}[\|\Delta_j\|^{2p}]\Big)\Big)^2\\
+&\qquad \overset{(a)}{\lesssim} \frac{\Cxi^2\taumix^2 \alpha_t^2}{\kappa^2} + \Cxi^2\taumix^2 \Big(\sum_{j=0}^{t-1}\alpha_j^2\gprod{j+1}{t}(  \PE^{1/(2p)}[\|\Delta_j\|^{2p}] + \PE^{1/p}[\|\Delta_j\|^{2p}])\Big)^2\\
+&\qquad\lesssim\frac{\Cxi^2\taumix^2 \alpha_t^2}{\kappa^2} +  \Cxi^2\taumix^2 \Big(\sum_{j=0}^t \alpha_j^2\Big)\sum_{j=0}^{t-1}\alpha_j^2\gprod{j+1}{t}^2 \Big(\PE^{1/p}[\|\Delta_j\|^{2p}] +  \PE^{2/p}[\|\Delta_j\|^{2p}]\Big)\\
+&\qquad\lesssim \frac{\Cxi^2\taumix^2 \alpha_t^2}{\kappa^2}  + \Com\Cxi^2\taumix^2  \sum_{j=0}^{t-1}\alpha_j^2\gprod{j+1}{t}^2 \Big( \sqrt{\moment{j}{p}} + {\moment{j}{p}}\Big)\eqsp.
+\end{align}
+where \((a)\) follows from \Cref{lem:rate_of_convergence} and Lyapunov’s inequality.
+```latex
+\paragraph{Bound for \(T_3\).}
+By \Cref{assum:lipschitzness} and \Cref{ass:bound_noise}, for \(1\le j\le t\),
+\begin{align}
+\label{eq:Delta_Delt}
+    \|\Delta_j-\Delta_{j-1}\|
+    &=
+    \|\theta_j-\theta_{j-1}\|
+    =
+    \alpha_{j-1}\|F(\theta_{j-1},z_{j-1})\|                                      \\
+    &\le
+    \alpha_{j-1}\|F(\theta_{j-1},z_{j-1})-F(\theta^\star,z_{j-1})\|
+    +
+    \alpha_{j-1}\|F(\theta^\star,z_{j-1})\|                                  \\
+    &\le
+    \alpha_{j-1}L\|\Delta_{j-1}\|+\alpha_{j-1}\sigma_\star
+    \eqsp .
+\end{align}
+Therefore, by \eqref{eq:g_xi_uniform},
+\begin{align}
+    \big|
+    \big\langle
+    \Delta_j-\Delta_{j-1},
+    \pois{\xi}{j}
+    \big\rangle
+    \big|
+    &\le
+    \|\Delta_j-\Delta_{j-1}\|
+    \|\pois{\xi}{j}\|                                      \\
+    &\lesssim
+    \alpha_{j-1}\Cxi\taumix
+    \bigl(L\|\Delta_{j-1}\|+\sigma_\star\bigr)
+    \bigl(1+\|\Delta_j\|\bigr)                              \\
+    &\lesssim
+    \alpha_{j-1}\Cxi\taumix
+    \bigl(
+    \sigma_\star
+    +
+    L\|\Delta_{j-1}\|
+    +
+    \sigma_\star\|\Delta_j\|
+    +
+    L\|\Delta_{j-1}\|\|\Delta_j\|
+    \bigr)                                                  \\
+    &\lesssim
+    \alpha_{j-1}\Cxi\taumix
+    \bigl(
+    \sigma_\star
+    +
+    L\|\Delta_{j-1}\|
+    +
+    \sigma_\star\|\Delta_j\|
+    +
+    L\|\Delta_{j-1}\|^2
+    +
+    L\|\Delta_j\|^2
+    \bigr)
+    \eqsp .
+\end{align}
+
+```latex
+Substituting this bound into \(T_3\), we get
+\begin{align}
+T_3
+&\lesssim
+\Com\Cxi^2\taumix^2
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}^2
+\PE^{2/p}
+\Big[
+\big(
+\sigma_\star
++
+L\|\Delta_{j-1}\|
++
+\sigma_\star\|\Delta_j\|
++
+L\|\Delta_{j-1}\|^2
++
+L\|\Delta_j\|^2
+\big)^p
+\Big]                                                        \\
+&\lesssim
+\Com\Cxi^2\taumix^2
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}^2
+\Big(
+\sigma_\star^2
++
+L^2\sqrt{\moment{j-1}{p}}
++
+\sigma_\star^2\sqrt{\moment{j}{p}}
++
+L^2\moment{j-1}{p}
++
+L^2\moment{j}{p}
+\Big)\\
+&\lesssim
+\alpha_t\frac{\Com\sigma^\star \Cxi^2\taumix^2}{\mu} + \Com\Cxi^2\taumix^2
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}^2
+\Big(
+L^2\sqrt{\moment{j-1}{p}}
++
+\sigma_\star^2\sqrt{\moment{j}{p}}
++
+L^2\moment{j-1}{p}
++
+L^2\moment{j}{p}
+\Big)
+\eqsp .
+\end{align}
+```
+By reindexing the terms containing \(\moment{j-1}{p}\), we have
+\begin{align}
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}^2
+\Big(
+\sqrt{\moment{j-1}{p}}+\moment{j-1}{p}
+\Big) \le
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\sqrt{\moment{j}{p}}+\moment{j}{p}
+\Big)\eqsp .
+\end{align}
+For the terms containing \(\moment{j}{p}\), using the equivalence
+\(
+    \alpha_{j-1}\gprod{j}{t}
+    \asymp
+    \alpha_j\gprod{j+1}{t},
+\)
+we obtain
+\begin{align}
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}^2
+\Big(
+\sqrt{\moment{j}{p}}+\moment{j}{p}
+\Big) 
+\lesssim
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\sqrt{\moment{j}{p}}+\moment{j}{p}
+\Big)\eqsp .
+\end{align}
+Therefore,
+\begin{align}
+T_3
+&\lesssim \alpha_t\frac{\Com\sigma^\star \Cxi^2\taumix^2}{\mu} +
+\Com\Cxi^2\taumix^2
+(L^2+\sigma_\star^2)\Bigg(
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\sqrt{\moment{j}{p}}
++
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\moment{j}{p}
+\Bigg)\eqsp .
+\end{align}
+
+```latex
+\paragraph{Bound for \(T_4\).}
+By the Lipschitz property of the Poisson transform in the first argument, we have
+\begin{align}
+    \big\|
+    \pois{\xi}{}(\theta_{j+1},z_{j+1})
+    -
+    \pois{\xi}{}(\theta_j,z_{j+1})
+    \big\|
+    \lesssim
+    L\taumix\|\theta_{j+1}-\theta_j\|\eqsp .
+\end{align}
+Combining this bound with \eqref{eq:Delta_Delt}, we obtain
+\begin{align}
+&\big|
+\big\langle
+\Delta_j,
+\pois{\xi}{}(\theta_{j+1},z_{j+1})
+-
+\pois{\xi}{}(\theta_j,z_{j+1})
+\big\rangle
+\big|                                                        \\
+&\qquad \le
+\|\Delta_j\|
+\big\|
+\pois{\xi}{}(\theta_{j+1},z_{j+1})
+-
+\pois{\xi}{}(\theta_j,z_{j+1})
+\big\|                                                       \\
+&\qquad \lesssim
+L\taumix\|\Delta_j\|\|\theta_{j+1}-\theta_j\|              \\
+&\qquad \lesssim
+\alpha_j L\taumix
+\big(
+\sigma_\star\|\Delta_j\|
++
+L\|\Delta_j\|^2
+\big)
+\eqsp .
+\end{align}
+Substituting this bound into \(T_4\), we get
+\begin{align}
+T_4
+&\lesssim
+\Com L^2\taumix^2
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\PE^{2/p}
+\Big[
+\big(
+\sigma_\star\|\Delta_j\|
++
+L\|\Delta_j\|^2
+\big)^p
+\Big]                                                        \\
+&\lesssim
+\Com L^2\taumix^2
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\sigma_\star^2
+\PE^{2/p}[\|\Delta_j\|^p]
++
+L^2
+\PE^{2/p}[\|\Delta_j\|^{2p}]
+\Big)                                                        \\
+&\overset{(a)}{\lesssim}
+\Com L^2\taumix^2
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}^2
+\Big(
+\sigma_\star^2\sqrt{\moment{j}{p}}
++
+L^2\moment{j}{p}
+\Big)
+\eqsp .
+\end{align}
+Here, \((a)\) follows from Lyapunov's inequality and the definition of \(\moment{j}{p}\).
+```
+```latex
+\paragraph{Bound for \(T_3\).}
+Recall that
+\begin{align}
+T_3
+=
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}\gprod{j}{t}
+\PE^{1/p}\Big[
+\big|
+\big\langle
+\Delta_j-\Delta_{j-1},
+\pois{\xi}{j}
+\big\rangle
+\big|^p
+\Big]
+\Bigg)^2
+\eqsp .
+\end{align}
+By \Cref{assum:lipschitzness} and \eqref{eq:F_uniform_bound}, for \(1\le j\le t\),
+\begin{align}
+\label{eq:Delta_Delt}
+    \|\Delta_j-\Delta_{j-1}\|
+    &=
+    \|\theta_j-\theta_{j-1}\|
+    =
+    \alpha_{j-1}\|F(\theta_{j-1},z_{j-1})\|                                      \\
+    &\le
+    \alpha_{j-1}\|F(\theta_{j-1},z_{j-1})-F(\theta^\star,z_{j-1})\|
+    +
+    \alpha_{j-1}\|F(\theta^\star,z_{j-1})\|                                      \\
+    &\le
+    \alpha_{j-1}L\|\Delta_{j-1}\|
+    +
+    \alpha_{j-1}\sigma_\star
+    \eqsp .
+\end{align}
+Therefore, by \eqref{eq:g_xi_uniform},
+\begin{align}
+    \big|
+    \big\langle
+    \Delta_j-\Delta_{j-1},
+    \pois{\xi}{j}
+    \big\rangle
+    \big|
+    &\le
+    \|\Delta_j-\Delta_{j-1}\|
+    \|\pois{\xi}{j}\|                                      \\
+    &\lesssim
+    \alpha_{j-1}\Cxi\taumix
+    \bigl(
+    \sigma_\star
+    +
+    L\|\Delta_{j-1}\|
+    +
+    \sigma_\star\|\Delta_j\|
+    +
+    L\|\Delta_{j-1}\|^2
+    +
+    L\|\Delta_j\|^2
+    \bigr)
+    \eqsp .
+\end{align}
+Hence, by Minkowski's inequality,
+\begin{align}
+&\PE^{1/p}\Big[
+\big|
+\big\langle
+\Delta_j-\Delta_{j-1},
+\pois{\xi}{j}
+\big\rangle
+\big|^p
+\Big]                                                        \\
+&\qquad\lesssim
+\alpha_{j-1}\Cxi\taumix
+\Big(
+\sigma_\star
++
+L\PE^{1/p}[\|\Delta_{j-1}\|^p]
++
+\sigma_\star\PE^{1/p}[\|\Delta_j\|^p]
++
+L\PE^{1/p}[\|\Delta_{j-1}\|^{2p}]
++
+L\PE^{1/p}[\|\Delta_j\|^{2p}]
+\Big)                                                        \\
+&\qquad\lesssim
+\alpha_{j-1}\Cxi\taumix
+\Big(
+\sigma_\star
++
+L\moment{j-1}{p}^{1/4}
++
+\sigma_\star\moment{j}{p}^{1/4}
++
+L\sqrt{\moment{j-1}{p}}
++
+L\sqrt{\moment{j}{p}}
+\Big)
+\eqsp .
+\end{align}
+Substituting this estimate into \(T_3\), we obtain
+\begin{align}
+T_3
+&\lesssim
+\Cxi^2\taumix^2
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}
+\Big(
+\sigma_\star
++
+L\moment{j-1}{p}^{1/4}
++
+\sigma_\star\moment{j}{p}^{1/4}
++
+L\sqrt{\moment{j-1}{p}}
++
+L\sqrt{\moment{j}{p}}
+\Big)
+\Bigg)^2                                                    \\
+&\lesssim
+\Cxi^2\taumix^2\sigma_\star^2
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}
+\Bigg)^2                                                    \\
+&\quad+
+\Cxi^2\taumix^2
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}
+\Big(
+L\moment{j-1}{p}^{1/4}
++
+\sigma_\star\moment{j}{p}^{1/4}
++
+L\sqrt{\moment{j-1}{p}}
++
+L\sqrt{\moment{j}{p}}
+\Big)
+\Bigg)^2 .
+\end{align}
+By Cauchy--Schwarz and \Cref{lem:rate_of_convergence},
+\begin{align}
+\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}
+\Bigg)^2
+\lesssim
+\frac{\alpha_t^2}{\kappa^2}
+\end{align}
+and
+\begin{align}
+&\Bigg(
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}
+\Big(
+L\moment{j-1}{p}^{1/4}
++
+\sigma_\star\moment{j}{p}^{1/4}
++
+L\sqrt{\moment{j-1}{p}}
++
+L\sqrt{\moment{j}{p}}
+\Big)
+\Bigg)^2                                                    \\
+&\qquad\lesssim
+\frac{\alpha_t}{\kappa}
+\sum_{j=1}^{t}
+\alpha_{j-1}^2\gprod{j}{t}
+\Big(
+L^2\sqrt{\moment{j-1}{p}}
++
+\sigma_\star^2\sqrt{\moment{j}{p}}
++
+L^2\moment{j-1}{p}
++
+L^2\moment{j}{p}
+\Big)
+\eqsp .
+\end{align}
+Finally, reindexing the terms with \(\moment{j-1}{p}\) and using
+\[
+    \alpha_{j-1}\gprod{j}{t}
+    \asymp
+    \alpha_j\gprod{j+1}{t},
+\]
+we arrive at
+\begin{align}
+T_3
+&\lesssim
+\Cxi^2\taumix^2
+\left(
+\sigma_\star^2\frac{\alpha_t^2}{\kappa^2}
++
+\frac{\alpha_t}{\kappa}
+(L^2+\sigma_\star^2)
+\sum_{j=0}^{t}
+\alpha_j^2\gprod{j+1}{t}
+\Big(
+\sqrt{\moment{j}{p}}
++
+\moment{j}{p}
+\Big)
+\right)
+\eqsp .
+\end{align}
+```
+
+Collecting the estimates for \(T_1,\ldots,T_5\) yields the claimed bound and completes the proof.
+\end{proof}
+We now restate \Cref{thm:moments} with an explicit value of \(\Cmoment\) and
+provide the full proof.
+
+\begin{lemma}
+\label{lem:union_recursion}
+   Assume that \Cref{assum:lipschitzness}--\Cref{assum:steps} hold. Then, for any $t>0$ and $p \ge 2$, it holds that
+\[\moment{t+1}{p} \le \Cmoment p^4\alpha_t^2\eqsp,\]
+where constants \(C_0,C_1\) and \(C_2\) are defined in \eqref{eq:C_i_definitions} and 
+\begin{align}
+   \Cmoment \asymp\frac{\|\Delta_0\|^4}{p^4\alpha_0^2}\vee C_1\vee \frac{C_2^2}{\kappa^2}\eqsp.
+\end{align}
+
+\end{lemma}
+\begin{proof}
+    Applying Minkowski's inequality to the result of \Cref{lem:square_error_rec}, together with the standard inequality \((a+b+c)^2\leq 3(a^2 + b^2 + c^2)\), we obtain
+\begin{align}
+    \moment{t+1}{p} &\leq 6\alpha_t^2\Big( \frac{64\Cxi^2}{\kappa^2} + \frac{\|\Delta_0\|^4}{\alpha_0^2}\Big) + 12\PE^{2/p}\Big[\Big\|\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(0)}\rangle\Big\|\Big] 
+    \\
+&+12\PE^{2/p}\Big[\Big\|\sum_{j=0}^t\alpha_j\gprod{j+1}{t}\big\langle \Delta_j, \xi_j^{(1)}\rangle \Big\|\Big]\eqsp.
+\end{align}
+Substituting results from \Cref{lem:xi_0_bound} and \Cref{lem:xi_1_bound} into the above bound leads to the following recursion inequality
+\begin{align}
+    \moment{t+1}{p} \leq C_0(\alpha_t/\alpha_0)^2 +   C_1\alpha_t^2 + p^2C_2\sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2 \Big( \sqrt{\moment{j}{p}} + {\moment{j}{p}}\Big)\eqsp,
+\end{align}
+where
+\begin{align}
+\label{eq:C_i_definitions}
+    C_0 &\asymp \|\Delta_0\|^4\eqsp,\quad
+     C_1 \asymp  \frac{\Cxi^2\taumix^2 }{\kappa^2}\eqsp,\quad
+    C_2 \asymp \taumix^2\Cxi^2  \Com  \eqsp.
+\end{align}
+We prove the claim by induction. Assume that 
+\begin{align}
+\label{eq:induction_assumption}
+\moment{j}{p}\leq \Cmoment p^4 \alpha_j^2
+\end{align}
+holds for all \(j \le t\). We now verify the bound for \(j=t+1\). Indeed,
+\begin{align}
+\label{eq:indiction_reducing}
+    \moment{t+1}{p} &\leq C_0(\alpha_t/\alpha_0)^2 +   C_1\alpha_t^2 + p^2C_2\sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2 \Big( \sqrt{\moment{j}{p}} + {\moment{j}{p}}\Big)\\
+    &\overset{(a)}{\le} C_0(\alpha_t/\alpha_0)^2 +  C_1\alpha_t^2 + p^4C_2\sqrt{\Cmoment}\sum_{j=0}^{t}\alpha_j^3\gprod{j+1}{t}^2  +  p^6C_2\Cmoment\sum_{j=0}^{t}\alpha_j^4\gprod{j+1}{t}^2 \\
+    &\overset{(b)}{\leq} C_0(\alpha_t/\alpha_0)^2 +   C_1\alpha_t^2 +\frac{ 16 p^4 C_2\sqrt{\Cmoment}\alpha_t^2}{\kappa}  +  \frac{16 p^6C_2\Cmoment\alpha_t^3}{\kappa}\eqsp.
+\end{align}
+where step \((a)\) uses induction assumption \eqref{eq:induction_assumption}, step \((b)\) uses \Cref{lem:rate_of_convergence}.To complete the induction step, we bound each term in
+\eqref{eq:indiction_reducing} by  \(\frac{p^4\Cmoment}{4}\). This is guaranteed under the
+following conditions:
+\begin{align}
+    \begin{cases}
+        \frac{C_0}{\alpha_0^2} \leq \frac{p^4\Cmoment}{4} \Leftarrow \frac{ \|\Delta_0\|^4}{p^4\alpha_0^2}\lesssim \Cmoment\eqsp,
+        \\[0.75em]
+        C_1\leq \frac{p^4\Cmoment}{4}\Leftarrow C_1\lesssim \Cmoment\eqsp,\\[0.75em]
+        \frac{16 p^4 C_2\sqrt{\Cmoment}}{\kappa} \leq \frac{p^4\Cmoment}{4} \Leftarrow \frac{C_2^2}{\kappa^2} \lesssim \Cmoment\eqsp,\\[0.75em]
+        \frac{16p^6\alpha_tC_2\Cmoment}{\kappa} \leq \frac{p^4\Cmoment}{4} \Leftarrow \alpha_0 \lesssim \frac{\kappa}{p^2 C_2}\eqsp.
+    \end{cases}
+\end{align}
+Thus, it is enough to choose 
+\begin{align}
+     \Cmoment \asymp\frac{\|\Delta_0\|^4}{p^4\alpha_0^2}\vee C_1\vee \frac{C_2^2}{\kappa^2} \eqsp, \quad  \alpha_0\leq \frac{\kappa}{ p^2C_2}\eqsp.
+\end{align}
+\end{proof}
+
+\section{Auxiliary Lemmas}
+\subsection{Properties of step-size sequence}
+\label{appendix:step_size}
+For the proofs of \Cref{lem:rate_of_convergence}--\Cref{lem:P_alpha_ineq}, we refer the reader to
+Appendix~I of \cite{samsonov2026statistical}.
+
+\begin{lemma}\label{lem:rate_of_convergence}
+Let $b, c_0 > 0$ and \(\alpha_k = \frac{c_0}{(k + k_0)^{\omega}}\) with \(\omega \in (\frac{1}{2},1)\), $k_0 \geq 0$. Assume that $bc_0 \leq\frac{1}{2}$ and $k_0^{1-\omega} \geq 8/(bc_0)$. 
+Then for any $q \in (1;3]$, it holds that 
+\[
+\sum_{j=1}^{k} \alpha_j^{q} 
+\prod_{\ell=j+1}^{k} (1 - \alpha_\ell b)
+\leq
+\frac{4}{b}\,\alpha_k^{q-1}.
+\]
+\end{lemma}
+
+
+\begin{lemma}\label{lem:alpha_delta}
+Let $b, c_0 > 0$ and \(\alpha_k = \frac{c_0}{(k + k_0)^{\omega}}\) with \(\omega \in (\frac{1}{2},1)\), $k_0 \geq 0$. Assume that $bc_0 \leq\frac{1}{2}$ and $k_0^{1-\omega}\geq 8/(bc_0)$. Then it holds that
+\[
+    \frac{\alpha_k}{\alpha_{k+1}} \le 1 + b \alpha_{k+1}.
+\]
+\end{lemma}
+
+\begin{lemma}\label{lem:P_alpha_ineq}
+Let $b, c_0 > 0$ and \(\alpha_k = \frac{c_0}{(k + k_0)^{\omega}}\) with \(\omega \in (\frac{1}{2},1)\), $k_0 \geq 0$. Assume that $bc_0 \leq\frac{1}{2}$ and $k_0^{1-\omega}\geq 8/(bc_0)$. Then it holds that
+\[
+    \alpha_j \prod_{l=j+1}^{k} (1 - \alpha_l b) \le \alpha_k \eqsp.
+\]
+\end{lemma}
+
+% \input{aistats/main_results}
+% \input{aistats/appendix}
+
+
+\end{document}

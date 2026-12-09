@@ -1,0 +1,182 @@
+To evaluate the behavior of the multiplier bootstrap procedure for constructing confidence sets, we conducted a series of numerical experiments on synthetic linear and logistic regression problems. The overall experimental procedure is identical for both models, and we highlight only the model-specific differences below. Our experimental pipeline follows the main steps outlined in \citep{JMLR:v19:17-370}. Our experiments were conducted  on a single Intel Xeon Gold 6248R CPU (48 cores, 3.0–4.0 GHz), 768 GB RAM, and 240 GB SSD storage, without GPU accelerators. Code to reproduce the experiments is provided in \url{https://github.com/marina-shesha/Gaussian-Approximation-and-Multiplier-Bootstrap-for-Stochastic-Gradient-Descent}.
+
+\subsection{Experimental Setup}
+
+For each of 1024 trajectories, we generate a dataset $(X, y)$ with sample sizes  
+$N \in \{10000, 20000, 30000, 40000, 50000\}$ and $d = 5$ features.  
+For both models, the true parameter vector is fixed as  
+\[
+\theta_{\text{true}} = [1.0, 1.0, -0.1, -0.1, -0.1].
+\]
+
+For each trajectory we run the SGD algorithm with step sizes
+\begin{equation}
+\alpha_n = \frac{200}{(20000 + n)^{0.85}}\eqsp,
+\end{equation}
+and compute the Polyak--Ruppert averaged estimator $\bar{\theta}_n$.
+
+To assess coverage probabilities, we employ a multiplier bootstrap procedure. For each trajectory, we generate $N_{\text{boot}} = 256$ bootstrap trajectories. In each bootstrap run, the step sizes $\alpha_n$ are multiplicatively perturbed by independent random variables drawn from a Beta distribution:
+\begin{equation}
+\tilde{\alpha}_n = \alpha_n\left(1 + \frac{w_n - \PE[w_n]}{\sqrt{\var{w_n}}}\right)\eqsp, \quad \text{ where } w_n \sim \text{Beta}(0.5, 2)\eqsp.
+\end{equation}
+
+For each trajectory length $N$, we construct confidence intervals for the one–dimensional functional given by a random projection of the parameter target vector. Specifically, for each trajectory we draw a unit vector $u \in \mathbb{S}^{d-1}$ (fixed with all trajectories and its bootstrap replicates) and form confidence intervals for the scalar target parameter. The coverage probabilities for this scalar target parameter are then estimated using three approaches:
+
+\begin{enumerate}
+    \item \textbf{Empirical Quantiles:} We compute the empirical quantiles of the $N_{\text{boot}}$ bootstrap replicates and check whether the target parameter belongs to the determined interval.
+    
+    \item \textbf{Standard Deviation--Based Confidence Intervals:} We construct confidence intervals based on the sample standard deviation of the bootstrap replicates and verify whether target parameter belongs to the determined interval.
+    
+    \item \textbf{Overlapping Batch Mean (OBM) Estimator \citep{meketon1984overlapping,flegal2010batch}:} For the trajectory with $N = 50000$, we estimate the asymptotic variance as follows:
+    \begin{equation}
+        \label{eq:OBM_estimator}
+        \hat{\sigma}^2_\theta(u) = 
+        \frac{b_n}{n - b_n + 1} 
+        \sum_{t = 0}^{n - b_n} 
+        \left( (\bar{\theta}_{b_n,t} - \bar{\theta}_n)^\top u \right)^2,
+        \qquad 
+        \bar{\theta}_{b_n,t} = \frac{1}{b_n}\sum_{\ell=t}^{t+b_n-1} \theta_\ell.
+    \end{equation}
+    Using this estimated asymptotic variance, we construct confidence intervals and check whether the target parameter lies within them. The procedure is repeated for several values of the batch size $b_n$, and we select the one that provides the best coverage performance for the $0.95$ confidence interval.
+\end{enumerate}
+
+
+The coverage probabilities are obtained by averaging the indicator of interval inclusion over all 1024 trajectories.
+
+\subsection{Linear Regression}
+
+The feature vectors $X_i \in \mathbb{R}^p$ are sampled uniformly from $[-1, 1]$, and the response is generated according to
+\[
+Y_i = X_i^\top \theta_{\text{true}} + \epsilon, 
+\qquad 
+\epsilon \sim \mathcal{N}(0, 0.02^2).
+\]
+Then the target parameter is equal to $\theta_{\text{true}}$.
+The results are summarized in \Cref{table:linreg}.
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Different Estimation Methods for Linear Regression Problem}
+\label{table:linreg}
+
+\begin{subtable}[t]{\textwidth}
+\centering
+\caption{Empirical Quantiles}
+\begin{tabular}{c|ccc}
+\hline
+Trajectory length & 0.95 & 0.90 & 0.80 \\
+\hline
+10000 & 0.964844 & 0.936523 & 0.855469 \\
+20000 & 0.958008 & 0.919922 & 0.852539 \\
+30000 & 0.961914 & 0.927734 & 0.839844 \\
+40000 & 0.963867 & 0.924805 & 0.834961 \\
+50000 & 0.957031 & 0.920898 & 0.829102 \\
+\hline
+\end{tabular}
+\end{subtable}
+
+\vspace{1em}
+
+\begin{subtable}[t]{\textwidth}
+\centering
+\caption{Standard Deviation-Based Confidence Intervals}
+\begin{tabular}{c|ccc}
+\hline
+Trajectory length & 0.95 & 0.90 & 0.80 \\
+\hline
+10000 & 0.967773 & 0.943359 & 0.859375 \\
+20000 & 0.963867 & 0.927734 & 0.852539 \\
+30000 & 0.964844 & 0.932617 & 0.844727 \\
+40000 & 0.967773 & 0.934570 & 0.837891 \\
+50000 & 0.959961 & 0.924805 & 0.825195 \\
+\hline
+\end{tabular}
+\end{subtable}
+
+\vspace{1em}
+
+\begin{subtable}[t]{\textwidth}
+\centering
+\caption{Overlapping Batch Mean Estimator}
+\begin{tabular}{c|ccc}
+\hline
+Batch size ($b_n$), Trajectory length & 0.95 & 0.90 & 0.80 \\
+\hline
+1700, 50000 & 0.890625 & 0.818359 & 0.712891 \\
+\hline
+\end{tabular}
+\end{subtable}
+
+\end{table}
+
+\subsection{Logistic Regression}
+
+Here, $X_i \in \mathbb{R}^p$ are sampled uniformly from $[-1, 3]$, and responses follow the distribution
+\[
+\PP(Y_i = 1) = \sigma(X_i^\top \theta_{\text{true}})\eqsp, \quad \PP(Y_i = -1) = 1 - \PP(Y_i = 1)\eqsp.
+\]
+where $\sigma(\cdot)$ denotes the sigmoid function.  
+We minimize the $L_2$-regularized logistic loss with regularization parameter $\lambda = 10^{-4}$.  
+\begin{equation}
+    \label{eq:l2_logloss}
+    \theta_{\text{star}} = \underset{\theta\in\rset^d}{\arg\min}\biggl \{\PE\biggl[-\log\biggl( \frac{1}{1 + \exp\{-YX^\top\theta\}}\biggr)\biggr] + \lambda\norm{\theta}^2\biggr\}
+\end{equation}
+Since there is no closed-form solution, we estimate the target parameter $\theta_{\text{star}}$ by running one long SGD trajectory of length $10^6$ and computing Polyak-Ruppert averaged estimator along this trajectory.
+% All other steps such as SGD configuration, bootstrap generation, and coverage estimation are identical to the linear regression case, with target parameter $\theta_{\text{star}}$ instead of $\theta_{\text{true}}$.  
+The results are summarized in \Cref{table:logreg}.
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Different Estimation Methods for Logistic Regression Problem}
+\label{table:logreg}
+
+\begin{subtable}[t]{\textwidth}
+\centering
+\caption{Empirical Quantiles}
+\begin{tabular}{c|ccc}
+\hline
+Trajectory length & 0.95 & 0.90 & 0.80 \\
+\hline
+10000 & 0.947266 & 0.901367 & 0.806641 \\
+20000 & 0.940430 & 0.909180 & 0.800781 \\
+30000 & 0.943359 & 0.903320 & 0.798828 \\
+40000 & 0.943359 & 0.894531 & 0.814453 \\
+50000 & 0.945312 & 0.888672 & 0.785156 \\
+\hline
+\end{tabular}
+\end{subtable}
+
+\vspace{1em}
+
+\begin{subtable}[t]{\textwidth}
+\centering
+\caption{Standard Deviation-Based Confidence Intervals}
+\begin{tabular}{c|ccc}
+\hline
+Trajectory length & 0.95 & 0.90 & 0.80 \\
+\hline
+10000 & 0.961914 & 0.915039 & 0.833984 \\
+20000 & 0.955078 & 0.921875 & 0.826172 \\
+30000 & 0.958984 & 0.916016 & 0.822266 \\
+40000 & 0.952148 & 0.906250 & 0.825195 \\
+50000 & 0.955078 & 0.913086 & 0.815430 \\
+\hline
+\end{tabular}
+\end{subtable}
+
+\vspace{1em}
+
+\begin{subtable}[t]{\textwidth}
+\centering
+\caption{Overlapping Batch Mean Estimator}
+\begin{tabular}{c|ccc}
+\hline
+Batch size ($b_n$), Trajectory length & 0.95 & 0.90 & 0.80 \\
+\hline
+2500, 50000 & 0.920898 & 0.856445 & 0.743164 \\
+\hline
+\end{tabular}
+\end{subtable}
+\end{table}
+\subsection{Discussion}
+Both empirical quantiles and confidence intervals based on standard deviation are variants of the bootstrap procedure, and in our experiments they provide coverage very close to nominal levels across the entire trajectory length. In contrast, the Overlapping Batch Mean estimator systematically underestimates the coverage even when the trajectory length is rather large ($N = 50000$.). Moreover, the procedure itself is very sensitive to the choice of batch size $b_n$, which moderate heuristics for this problem available \citep{flegal2010batch}.

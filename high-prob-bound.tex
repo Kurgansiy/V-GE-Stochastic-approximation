@@ -1,0 +1,247 @@
+In this section, we establish a high-probability bound for the last iterate, which is instrumental in controlling the non-linear statistic $D^{\boot}$. Our analysis adapts the approach of \cite[Theorem 4.1]{harvey2019tight}, which relies on the assumption that the noise variables $\zeta_k$ are bounded almost surely.
+% \begin{lemma}
+% \label{lem: high_prob_last_iter_boot}
+% Assume \Cref{ass:L-smooth}, \Cref{ass:bound_noise}, \Cref{ass:L-co-coercivity-assum},\Cref{ass:bound_bootstap_weights} \Cref{ass:step_size_new_boot}. Then for any $\delta \in (0,1)$ with probability at least $1-\delta$ for any $k\in\{1,\ldots n\}$ it holds 
+% \begin{equation}
+%     \norm{\theta_k^b - \thetas}^2 \leq \alpha_k K_1\log\biggl(\frac{\rme n}{\delta}\biggr)\eqsp,
+% \end{equation}
+% where 
+% \begin{equation}
+%     \label{eq:def_K_1}
+%     K_1 = \max\biggl(\frac{8W_{\max}^2(C_{1,\xi}+2C_{2,\xi})^2}{W_{\min}\mu},\frac{k_0^\gamma\norm{\theta_0-\thetas}^2}{c_0} \biggr)
+% \end{equation}
+% \end{lemma}
+% \begin{proof}
+% Using \eqref{eq:sgd_bootstrap}, we have
+% \begin{align}
+%     \norm{\theta_k^b-\thetas}^2 &= \norm{\theta_{k-1}^b-\thetas}^2 - 2\alpha_kw_k\langle  F(\theta_{k-1}^b, \xi_k), \theta_{k-1}^b-\thetas \rangle + \alpha_k^2w_k^2\norm{\nabla F(\theta_{k-1}^b, \xi_k)}^2 \\& \leq
+%     \norm{\theta_{k-1}^b-\thetas}^2 - 2\alpha_kw_k\langle   F(\theta_{k-1}^b, \xi_k)-  F(\thetas, \xi_k), \theta_{k-1}^b-\thetas \rangle \\& \qquad \qquad- 2\alpha_kw_k\langle \eta(\xi_k), \theta_{k-1}^b-\thetas \rangle+  2\alpha_k^2w_k^2\norm{ F(\theta_{k-1}^b, \xi_k)- F(\thetas, \xi_k)}^2 + 2\alpha_k^2w_k^2\norm{\eta(\xi_k)}^2 \eqsp.
+% \end{align}
+% Using \Cref{ass:L-co-coercivity-assum} and \Cref{ass:step_size_new_boot}, we obtain 
+% \begin{align}
+%      \norm{\theta_k^b-\thetas}^2 &\leq \norm{\theta_{k-1}^b-\thetas}^2 - 2\alpha_kw_k(1-\alpha_kw_kL_4)\langle   F(\theta_{k-1}^b, \xi_k)-  F(\thetas, \xi_k), \theta_{k-1}^b-\thetas \rangle \\& \qquad \qquad \qquad - 2\alpha_kw_k\langle \eta(\xi_k), \theta_{k-1}^b-\thetas \rangle + 2\alpha_k^2w_k^2\norm{\eta(\xi_k)}^2 \\&\leq  \norm{\theta_{k-1}^b-\thetas}^2 - \alpha_kw_k\langle   F(\theta_{k-1}^b, \xi_k)-  F(\thetas, \xi_k), \theta_{k-1}^b-\thetas \rangle \\& \qquad \qquad \qquad - 2\alpha_kw_k\langle \eta(\xi_k), \theta_{k-1}^b-\thetas \rangle + 2\alpha_k^2w_k^2\norm{\eta(\xi_k)}^2
+% \end{align}
+%  Using  \Cref{ass:L-smooth}, we have
+% \begin{equation}
+%     \norm{\theta_k^b-\thetas}^2 \leq
+%     (1-\mu\alpha_kw_k)\norm{\theta_{k-1}^b-\thetas}^2 - \alpha_kw_k\langle g(\theta_{k-1}^b,\xi_k)+2\eta(\xi_k), \theta_{k-1}^b-\thetas \rangle + 2\alpha_k^2w_k^2\norm{\eta(\xi_k)}^2 \eqsp.
+% \end{equation}
+% Using \Cref{ass:bound_bootstap_weights}, we get 
+% \begin{equation}
+% \label{eq:last_iter_reccurrence_high_prob}
+% \begin{split}
+%     \norm{\theta_k^b-\thetas}^2 &\leq
+%     (1-\mu\alpha_kW_{\min})\norm{\theta_{k-1}^b-\thetas}^2 - \alpha_kw_k\langle g(\theta_{k-1}^b,\xi_k)+2\eta(\xi_k), \theta_{k-1}^b-\thetas \rangle \\
+%     & + 2\alpha_k^2W_{\max}^2\norm{\eta(\xi_k)}^2 \eqsp.
+%     \end{split}
+% \end{equation}
+% Define $Y_k = \alpha_k^{-1}\norm{\theta_k^b-\thetas}^2$, and $\hat X_{k-1}  = \frac{w_k\langle g(\theta_{k-1}^b, \xi_k)+2\eta(\xi_k), \theta_{k-1}^b-\thetas \rangle}{W_{\max}(C_{2,\xi} + 2C_{1,\xi})\norm{\theta_{k-1}^b-\thetas}} $, then using \eqref{eq:last_iter_reccurrence_high_prob}, we obtain 
+% \begin{equation}
+%     Y_k \leq\alpha_k^{-1} \alpha_{k-1}(1-\mu W_{\min}\alpha_k)Y_{k-1} - \sqrt{\alpha_{k-1}}W_{\max}(C_{2,\xi} + 2C_{1,\xi})\hat X_{k-1}\sqrt{Y_{k-1}}+ 2W_{\max}^2\alpha_kC_{1,\xi}^2\eqsp.
+% \end{equation}
+% Note that 
+% \begin{align}
+% \label{eq:bound_contracting_multiplier_last_iter}
+%      \frac{\alpha_{k-1}}{\alpha_k}(1-\mu W_{\min}\alpha_k) &= \biggl(\frac{k_0+k}{k_0+k-1}\biggr)^{\gamma} -\frac{\mu W_{\min}c_0}{(k_0+k-1)^{\gamma}}\\&\leq 1 + \frac{c_0(\gamma/c_0)}{k_0+k-1}-\frac{\mu W_{\min}c_0}{(k_0+k-1)^{\gamma}}\\& = 1 - \alpha_{k-1}\biggr( \mu W_{\min} -\frac{(\gamma/c_0)}{(k_0+k-1)^{1-\gamma}}\biggl)\eqsp.
+% \end{align}
+%  Since $k_0\geq \biggl(\frac{2\gamma}{c_0\mu W_{\min}}\biggr)^{1/(1-\gamma)}$, we have 
+% \begin{equation}
+%     Y_k \leq(1-\frac{\mu W_{\min}}{2}\alpha_{k-1})Y_{k-1} - \sqrt{\alpha_{k-1}}W_{\max}(C_{2,\xi} + 2C_{1,\xi})\hat X_{k-1}\sqrt{Y_{k-1}}+ 2W_{\max}^2\alpha_kC_{1,\xi}^2\eqsp.
+% \end{equation}
+
+% Note that using \Cref{ass:noise_decomposition} and \Cref{ass:bound_noise}, we have
+% \begin{equation}
+% \begin{split}
+%     &\PE[\hat X_{k-1}|\widetilde{\F}_{k-1}] = 0\\
+%     &\norm{\hat X_{k-1}} \leq \frac{\norm{w_i}(\norm{g(\theta_{k-1}^b, \xi_k)}+2\norm{\eta(\xi_k)})\norm{\theta_{k-1}^b-\thetas \rangle}}{W_{\max}(C_{2,\xi} + 2C_{1,\xi})\norm{\theta_{k-1}^b-\thetas}} \leq 1 \eqsp,
+% \end{split}
+% \end{equation}
+% where $\widetilde{\F}_{k-1}$ is defined in \eqref{eq: extended filtration}. Then using \cite[Theorem 4.1]{harvey2019tight}, with probability at least $1-\delta$ for $\forall k\in\{1,\ldots n\}$
+% \begin{equation}
+%      Y_k \leq K_1 \log\biggl(\frac{\rme n}{\delta}\biggr), 
+% \end{equation}
+% where $K_1$ is given in \eqref{eq:def_K_1}, and the statement follows.
+% \end{proof}
+
+\begin{lemma}
+\label{lem: high_prob_last_iter_boot}
+Assume \Cref{ass:L-smooth}, \Cref{ass:bound_noise},\Cref{ass:bound_bootstap_weights}, \Cref{ass:step_size_new_boot}. Then for any $\delta \in (0,1)$ with probability at least $1-\delta$ for any $k\in\{1,\ldots n\}$ it holds 
+\begin{equation}
+    \norm{\theta_k^b - \thetas}^2 \leq \alpha_k K_1\log\biggl(\frac{\rme n}{\delta}\biggr)\eqsp,
+\end{equation}
+where 
+\begin{equation}
+    \label{eq:def_K_1}
+    K_1 = \max\biggl(\frac{12W_{\max}^2(C_{1,\xi}+C_{2,\xi})^2}{W_{\min}\mu},\frac{k_0^\gamma\norm{\theta_0-\thetas}^2}{c_0} \biggr)
+\end{equation}
+\end{lemma}
+\begin{proof}
+Using \eqref{eq:sgd_bootstrap}, we have
+\begin{align}
+    \norm{\theta_k^b-\thetas}^2 &= \norm{\theta_{k-1}^b-\thetas}^2 - 2\alpha_kw_k\langle  F(\theta_{k-1}^b, \xi_k), \theta_{k-1}^b-\thetas \rangle + \alpha_k^2w_k^2\norm{\nabla F(\theta_{k-1}^b, \xi_k)}^2 \\& \leq
+    \norm{\theta_{k-1}^b-\thetas}^2 - 2\alpha_kw_k\langle   \nabla f(\theta_{k-1}^b), \theta_{k-1}^b-\thetas \rangle - 2\alpha_kw_k\langle g(\theta_{k-1}^b, \xi_k) + \eta(\xi_k), \theta_{k-1}^b -\thetas \rangle \\& \qquad \qquad +  2\alpha_k^2w_k^2\norm{  f(\theta_{k-1}^b) + g(\theta_{k-1}^b, \xi_k) + \eta(\xi_k)}^2  \eqsp.
+\end{align}
+Using \Cref{ass:L-smooth} and \Cref{ass:bound_noise} together with \Cref{ass:bound_bootstap_weights} we obtain 
+\begin{align}
+     \norm{\theta_k^b-\thetas}^2 &\leq (1-2\alpha_k\mu W_{\min} + 3\alpha_k^2(L_1^2+L_2^2)W_{\max}^2)\norm{\theta_{k-1}^b-\thetas}^2 \\& \qquad \qquad- 2\alpha_kw_k\langle g(\theta_{k-1}^b, \xi_k)+ \eta(\xi_k), \theta_{k-1}^b-\thetas \rangle  + 3\alpha_k^2w_k^2\norm{\eta(\xi_k)}^2\\&\leq (1-2\alpha_k\mu W_{\min} + 3\alpha_k^2(L_1^2+L_2^2)W_{\max}^2)\norm{\theta_{k-1}^b-\thetas}^2 \\& \qquad \qquad- 2\alpha_kw_k\langle g(\theta_{k-1}^b, \xi_k)+ \eta(\xi_k), \theta_{k-1}^b-\thetas \rangle  + 3\alpha_k^2W_{\max}^2C_{1,\xi}^2
+\end{align}
+ Using  \Cref{ass:step_size_new_boot}, we have
+\begin{equation}
+\label{eq:last_iter_reccurrence_high_prob}
+    \norm{\theta_k^b-\thetas}^2 \leq
+    (1-\mu\alpha_kW_{\min})\norm{\theta_{k-1}^b-\thetas}^2 - 2\alpha_kw_k\langle g(\theta_{k-1}^b,\xi_k)+\eta(\xi_k), \theta_{k-1}^b-\thetas \rangle + 3\alpha_k^2W_{\max}^2C_{1,\xi}^2\eqsp.
+\end{equation}
+Define $Y_k = \alpha_k^{-1}\norm{\theta_k^b-\thetas}^2$, and $\hat X_{k-1}  = \frac{2w_k\langle g(\theta_{k-1}^b, \xi_k)+\eta(\xi_k), \theta_{k-1}^b-\thetas \rangle}{2W_{\max}(C_{2,\xi} + C_{1,\xi})\norm{\theta_{k-1}^b-\thetas}} $, then using \eqref{eq:last_iter_reccurrence_high_prob}, we obtain 
+\begin{equation}
+    Y_k \leq\alpha_k^{-1} \alpha_{k-1}(1-\mu W_{\min}\alpha_k)Y_{k-1} - \sqrt{\alpha_{k-1}}2W_{\max}(C_{2,\xi} + 2C_{1,\xi})\hat X_{k-1}\sqrt{Y_{k-1}}+ 3W_{\max}^2\alpha_kC_{1,\xi}^2\eqsp.
+\end{equation}
+Note that 
+\begin{align}
+\label{eq:bound_contracting_multiplier_last_iter}
+     \frac{\alpha_{k-1}}{\alpha_k}(1-\mu W_{\min}\alpha_k) &= \biggl(\frac{k_0+k}{k_0+k-1}\biggr)^{\gamma} -\frac{\mu W_{\min}c_0}{(k_0+k-1)^{\gamma}}\\&\leq 1 + \frac{c_0(\gamma/c_0)}{k_0+k-1}-\frac{\mu W_{\min}c_0}{(k_0+k-1)^{\gamma}}\\& = 1 - \alpha_{k-1}\biggr( \mu W_{\min} -\frac{(\gamma/c_0)}{(k_0+k-1)^{1-\gamma}}\biggl)\eqsp.
+\end{align}
+ Since $k_0\geq \biggl(\frac{2\gamma}{c_0\mu W_{\min}}\biggr)^{1/(1-\gamma)}$, we have 
+\begin{equation}
+    Y_k \leq(1-\frac{\mu W_{\min}}{2}\alpha_{k-1})Y_{k-1} - \sqrt{\alpha_{k-1}}2W_{\max}(C_{2,\xi} + C_{1,\xi})\hat X_{k-1}\sqrt{Y_{k-1}}+ 3W_{\max}^2\alpha_kC_{1,\xi}^2\eqsp.
+\end{equation}
+
+Note that using and \Cref{ass:bound_noise} and \Cref{{ass:bound_bootstap_weights}}, we have
+\begin{equation}
+\begin{split}
+    &\PE[\hat X_{k-1}|\widetilde{\F}_{k-1}] = 0\\
+    &\norm{\hat X_{k-1}} \leq \frac{2\norm{w_k}(\norm{g(\theta_{k-1}^b, \xi_k)}+\norm{\eta(\xi_k)})\norm{\theta_{k-1}^b-\thetas \rangle}}{2W_{\max}(C_{2,\xi} + C_{1,\xi})\norm{\theta_{k-1}^b-\thetas}} \leq 1 \eqsp,
+\end{split}
+\end{equation}
+where $\widetilde{\F}_{k-1}$ is defined in \eqref{eq: extended filtration}. Then using \cite[Theorem 4.1]{harvey2019tight}, with probability at least $1-\delta$ for $\forall k\in\{1,\ldots n\}$
+\begin{equation}
+     Y_k \leq K_1 \log\biggl(\frac{\rme n}{\delta}\biggr), 
+\end{equation}
+where $K_1$ is given in \eqref{eq:def_K_1}, and the statement follows.
+\end{proof}
+
+\begin{corollary}
+\label{cor: last_iter_boot_p_moment}
+Under the assumptions of \Cref{lem: high_prob_last_iter_boot}
+for any $ k\in\{1,\ldots n\}$ and any $p\geq 2$ it holds 
+\begin{equation}
+     \PE^{2/p}[\norm{\theta_k^b - \thetas}^{p}] \leq p \alpha_k(\rme n)^{2/p} K_1/2 \eqsp,
+\end{equation}
+where $K_1$ is defined in \eqref{eq:def_K_1}.
+\end{corollary}
+\begin{proof}
+Note that from \Cref{lem: high_prob_last_iter_boot} for $\forall k\in\{1,\ldots n\}$ and for any $t\geq 0$ it holds 
+    \begin{equation}
+    \PP\bigl[\norm{\theta_k^b - \thetas}^2 \geq t\bigr]\leq f(t)\eqsp,
+\end{equation}
+where 
+\[
+f(t) = \rme n\exp\biggl\{-\frac{t}{K_1\alpha_k}\biggr\}\eqsp.
+\]
+Then, we have 
+\begin{align}
+    \PE[\norm{\theta_k^b - \thetas}^{p}] &= \int_{0}^{+\infty}\PP[\norm{\theta_k^b - \thetas}^{p} > u]\rmd u \leq\int_{0}^{+\infty}\rme n\exp\biggl\{-\frac{u^{2/p}}{K_1\alpha_k}\biggr\}\rmd u \\&=\rme n(p/2)\biggl(K_1\alpha_k\biggr)^{p/2}\int_{0}^{+\infty}\rme^{-x}x^{p/2-1}\rmd x \leq\rme n\biggl((p/2)K_1\alpha_k\biggr)^{p/2}\eqsp,
+\end{align}
+where in the last inequality we use that $\Gamma(p/2) \leq (p/2)^{p/2 -1}$ (see \cite[Theorem 1.5]{AndersonGammaFunc}).
+% For arbitrary $\theta_0^\boot = \theta_0$ we consider synchronous coupling contraction. Applying the similar arguments as in \Cref{prop:2p-moment-bound}, we obtain 
+% \begin{equation}
+%     \PE[\norm{\theta_k^\boot-\theta_k'^\boot}^p] \leq \PE^{1/2}[\norm{\theta_k^\boot-\theta_k'^\boot}^{2p}] \leq (C_{p}^\boot)^p\exp\biggl\{-\frac{p\mu c_0W_{\min}}{1-\gamma}\biggr\}\norm{\theta_0-\thetas}^p\eqsp,
+% \end{equation}
+% where 
+% \begin{equation}
+%       C_{p}^\boot = \exp\biggl\{\exp\biggl\{ 3pc_0W_{\max}(L_1+L_2)\biggr\}\frac{2p^2W_{\max}^2(L_1+L_2)^2)}{2\gamma-1} + \frac{p\mu c_0}{1-\gamma}k_0^{1-\gamma}\biggr\}\eqsp.
+% \end{equation}
+\end{proof}
+
+\begin{lemma}
+\label{lem: high_prob_last_iter}
+Assume \Cref{ass:L-smooth}, \Cref{ass:bound_noise}, \Cref{ass:step_size_new_boot}. Then for any $\delta \in (0,1)$ with probability at least $1-\delta$  for any $k\in\{1,\ldots n\}$ it holds 
+\begin{equation}
+    \norm{\theta_k - \thetas}^2 \leq \alpha_k K_2 log\biggl(\frac{\rme n}{\delta}\biggr)\eqsp, 
+\end{equation}
+where 
+\begin{equation}
+    \label{eq:def_K_2}
+    K_2 = \max\biggl(\frac{12(C_{1,\xi}+C_{2,\xi})^2}{\mu}, \frac{k_0^{\gamma}\norm{\theta_0-\thetas}^2}{\alpha_0}\biggr)
+\end{equation}
+Moreover, it holds 
+for any $k\in\{1,\ldots n\}$ and any $p\geq 2$ that 
+\begin{equation}
+     \PE^{2/p}[\norm{\theta_k - \thetas}^{p}]\leq p\alpha_k (\rme n)^{2/p}K_2/2\eqsp.
+\end{equation}
+\end{lemma}
+\begin{proof}
+    The proof is similar to the proof of \cref{lem: high_prob_last_iter_boot} and \Cref{cor: last_iter_boot_p_moment}. 
+\end{proof}
+% \begin{proof}
+% Note that 
+% \begin{align}
+%     &\norm{\theta_k-\thetas}^2 = \norm{\theta_{k-1}-\thetas}^2 - 2\alpha_k\langle F(\theta_{k-1}, \xi_k), \theta_{k-1}-\thetas \rangle + \alpha_k^2\norm{ F(\theta_{k-1}, \xi_k)}^2 \\&\leq
+%     \norm{\theta_{k-1}-\thetas}^2 - 2\alpha_k\langle F(\theta_{k-1}, \xi_k), \theta_{k-1}-\thetas \rangle + 2\alpha_k^2\norm{F(\theta_{k-1}, \xi_k)-F(\thetas, \xi_k)}^2 + 2\alpha_k^2\norm{\eta(\xi_k)}^2 \eqsp.
+% \end{align}
+% Using \Cref{ass:L-co-coercivity-assum}, \Cref{ass:mu-convex} and \Cref{ass:step_size_new_boot}, we have
+% \begin{align}
+%     \norm{\theta_{k}-\thetas}^2 &\leq
+%     \norm{\theta_{k-1}-\thetas}^2 - (2\alpha_k- 2\alpha_k^2L_3)\langle  F(\theta_{k-1}, \xi_k)-F(\thetas, \xi_k), \theta_{k-1}-\thetas \rangle \\
+%     & \qquad \qquad \qquad \qquad \qquad - 2\alpha_k\langle \eta(\xi_k), \theta_{k-1}-\thetas \rangle + 2\alpha_k^2\norm{\eta(\xi_k)}^2 \\
+%     &\leq (1-\mu\alpha_k)\norm{\theta_{k-1}-\thetas}^2 - \alpha_k\langle g(\theta_{k-1}, \xi_k)+2\eta(\xi_k), \theta_{k-1}-\thetas \rangle +  2\alpha_k^2\norm{\eta(\xi_k)}^2\eqsp.
+% \end{align}
+% Finally, using \Cref{ass:bound_noise}, we get 
+% \begin{equation}
+% \label{eq:last_iter_reccurrence_high_prob}
+%      \norm{\theta_k-\thetas}^2 \leq (1-\mu\alpha_k)\norm{\theta_{k-1}-\thetas}^2 - \alpha_k\langle g(\theta_{k-1}, \xi_k)+2\eta(\xi_k), \theta_{k-1}-\thetas \rangle 
+%     + 2\alpha_k^2C_{1,\xi}^2\eqsp.
+% \end{equation}
+% Set 
+% \[
+% Y_k = \alpha_k^{-1}\norm{\theta_k-\thetas}^2 \quad \text{ and } \quad \hat X_{k-1}  = \frac{\langle g(\theta_{k-1}, \xi_k)+2\eta(\xi_k), \theta_{k-1}-\thetas \rangle}{(C_{2,\xi} + 2C_{1,\xi})\norm{\theta_{k-1}-\thetas}}\eqsp.
+% \]
+% Then using \eqref{eq:last_iter_reccurrence_high_prob}, we obtain 
+% \begin{equation}
+%     Y_k \leq\alpha_k^{-1} \alpha_{k-1}(1-\mu\alpha_k)Y_{k-1} - (C_{2,\xi} + 2C_{1,\xi})\sqrt{\alpha_{k-1}} \hat{X}_{k-1}\sqrt{Y_{k-1}}+ 2\alpha_kC_{1,\xi}^2\eqsp.
+% \end{equation}
+% Note that 
+% \begin{align}
+% \label{eq:bound_contracting_multiplier_last_iter}
+%      \frac{\alpha_{k-1}}{\alpha_k}(1-\mu\alpha_k) &= \biggl(\frac{k_0+k}{k_0+k-1}\biggr)^{\gamma} -\mu\frac{\alpha_0}{(k_0+k-1)^{\gamma}}\\&\leq 1 + \frac{\alpha_0(\gamma/\alpha_0)}{k_0+k-1}-\mu\frac{\alpha_0}{(k_0+k-1)^{\gamma}}\\& = 1 - \alpha_{k-1}\biggr( \mu -\frac{(\gamma/\alpha_0)}{(k_0+k-1)^{1-\gamma}}\biggl)
+% \end{align}
+% Then, since $k_0 \geq (\frac{2\gamma}{\mu\alpha_0})^{1/(1-\gamma)}$, we have  
+% \begin{equation}
+%     Y_k \leq (1-\frac{\mu}{2}\alpha_{k-1})Y_{k-1} - (C_{2,\xi} + 2C_{1,\xi})\sqrt{\alpha_{k-1}}\hat{X}_{k-1}\sqrt{Y_{k-1}}+ 2\alpha_kC_{1,\xi}^2\eqsp.
+% \end{equation}
+% Using \Cref{ass:noise_decomposition} and \Cref{ass:bound_noise}, we get that $X_{k-1}$ is $\F_k$-measurable, and 
+% \begin{equation}
+% \begin{split}
+%     &\PE[\hat X_{k-1}|\F_{k-1}] = 0\\
+%     &\norm{\hat X_{k-1}} \leq \frac{(\norm{g(\theta_{k-1}, \xi_k)}+2\norm{\eta(\xi_k)})\norm{\theta_{k-1}-\thetas}}{(C_{2,\xi} + 2C_{1,\xi})\norm{\theta_{k-1}-\thetas}} \leq 1\eqsp.
+% \end{split}
+% \end{equation}
+% Then using \cite[Theorem 4.1]{harvey2019tight}, with probability at least $1-\delta$ it holds for any $k\in\{1,\ldots n\}$ that
+% \begin{equation}
+%      Y_k \leq K \log\biggl(\frac{\rme n}{\delta}\biggr)\eqsp, 
+% \end{equation}
+% where $K = \underset{k\in\{1,\ldots n\}}{\max}\biggl(\frac{8\alpha_k C_{1,\xi}^2}{\mu\alpha_{k-1}}, \frac{4 (C_{1,\xi}+2C_{2,\xi})^2}{\mu}\biggr) \leq  \frac{8(C_{1,\xi}+2C_{2,\xi})^2}{\mu}$.
+% \end{proof}
+
+% \begin{corollary}
+% \label{cor: last_iter_p_moment}
+% Under assumptions of \Cref{lem: high_prob_last_iter}, it holds 
+% for any $k\in\{1,\ldots n\}$ and any $p\geq 2$ that 
+% \begin{equation}
+%      \PE^{2/p}[\norm{\theta_k - \thetas}^{p}]\leq p (\rme n)^{2/p} \frac{4(C_{1,\xi}+2C_{2,\xi})^2\alpha_k}{\mu}
+% \end{equation}
+% \end{corollary}
+% \begin{proof}
+% Note that from \Cref{lem: high_prob_last_iter_boot} for $\forall k\in\{1,\ldots n\}$ and for any $t\geq 0$ it holds 
+%     \begin{equation}
+%     \PP\biggl[\norm{\theta_k - \thetas}^2 \geq t\biggr]\leq f(t)\eqsp,
+% \end{equation}
+% where 
+% \[
+% f(t) = \rme n\exp\biggl\{-\frac{t\mu}{8(C_{1,\xi}+2C_{2,\xi})^2\alpha_k}\biggr\}\eqsp.
+% \]
+% Then, we have 
+% \begin{align}
+%     \PE[\norm{\theta_k - \thetas}^{p}] &= \int_{0}^{+\infty}\PP[\norm{\theta_k - \thetas}^{p} > u]\rmd u  \\ &\leq\int_{0}^{+\infty}\rme n\exp\biggl\{-\frac{u^{2/p}\mu}{8(C_{1,\xi}+2C_{2,\xi})^2\alpha_k}\biggr\}\rmd u \\&=\rme n(p/2)\biggl(\frac{8(C_{1,\xi}+2C_{2,\xi})^2\alpha_k}{\mu}\biggr)^{p/2}\int_{0}^{+\infty}\rme^{-x}x^{p/2-1}\rmd x \\&\leq\rme n\biggl(\frac{4p (C_{1,\xi}+2C_{2,\xi})^2\alpha_k}{\mu}\biggr)^{p/2}\eqsp,
+% \end{align}
+% where in the last inequality we use that $\Gamma(p/2) \leq (p/2)^{p/2 -1}$ (see \cite[Theorem 1.5]{AndersonGammaFunc}).
+% \end{proof}

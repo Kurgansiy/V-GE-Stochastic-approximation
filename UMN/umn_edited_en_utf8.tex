@@ -1,0 +1,278 @@
+\documentclass{article}
+\usepackage[T2A]{fontenc}%
+\usepackage[utf8]{inputenc} % use UTF-8 encoding
+
+%\usepackage[cp1251]{inputenc} %for Windows
+
+
+\usepackage[russian,english]{babel}
+
+\usepackage{microtype} %чтобы нормальные переносы были 
+
+\emergencystretch=3em %чтобы нормальные переносы были 
+
+\usepackage[tbtags]{amsmath}
+\usepackage{amsfonts,amssymb,mathrsfs,amscd,comment}
+\usepackage{umnbib} 
+\usepackage{bbm}
+\usepackage{makecell}
+\usepackage{pifont}
+\usepackage{xargs}    % for \newcommandx
+\usepackage{ifthen}   % for \ifthenelse
+\usepackage{graphicx} % for \rotatebox
+\usepackage{nicefrac} % for \nicefrac
+\usepackage{upgreek}  % for \upgamma, \uptau
+
+\usepackage[colorlinks=true,
+            citecolor=blue,
+            linkcolor=blue,
+            urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+\newtheorem{theorem}{Theorem}
+\Crefname{theorem}{Theorem}{Theorems}
+
+
+\overfullrule10pt
+
+\voffset-30mm\hoffset-15mm\mag1200
+\textheight 230mm\textwidth 140mm\normalbaselineskip=12.5pt %4.39mm
+
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\Pb}{\mathsf{P}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\eqsp}{\;}
+\newcommand{\ConstC}{\operatorname{C}}
+\newcommand{\rme}{\mathrm{e}}
+\newcommand{\CSEQ}[1]{\varrho^{#1}}
+\newcommand{\e}{\mathbf{e}}
+\newcommand{\Lam}{\mathbf{\Lambda}}
+\newcommand{\bMKQ}{\mathbf{P}}
+\newcommand{\MKQ}{\mathrm{P}}
+\newcommand{\mumin}{\mu_{\operatorname{min}}}
+\newcommand{\one}[1]{\mathbb{I}\{#1\}}
+\newcommand{\totMKQ}{\bar{\mathrm{P}}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}
+\def\nset{\ensuremath{\mathbb{N}}}
+\newcommand{\pois}[2]{\boldsymbol{g}^{#1}_{#2}}
+\def\taumix{t_{\operatorname{mix}}}
+\def\tvdist{\mathsf{d}_{\operatorname{tv}}}
+\def\Conv{\operatorname{Conv}}
+\newcommand{\Bellman}{\mathcal{T}}
+\def\kolmogorov{\rho^{\Conv}}
+\def\nset{\ensuremath{\mathbb{N}}}
+\def\rset{\mathbb{R}}
+\def\Xset{\mathsf{X}}
+\def\Xsigma{\mathcal{X}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\Sigmabf}{\boldsymbol{\Sigma}}
+\newcommand{\wH}{\widehat{H}}
+\newcommand{\wR}{\widehat{\mathrm{R}}}
+\newcommand{\Cxi}{\operatorname{C}_{\xi}}
+\newcommand{\Com}{\operatorname{C}_{\omega}}
+\newcommand{\Cmoment}{\bar{\operatorname{C}}}
+\def\noisecovmarkov{\Sigma^{(\Markov)}_\varepsilon}
+\newcommand{\moment}[2]{\mathrm{M}_{#1}^{#2}}
+\newcommand{\gprod}[2]{\mathrm{g}_{#1:#2}}
+\newcommand{\Rlast}{\mathrm{R}^{\operatorname{last}}}
+\newcommand{\Rpr}{\mathrm{R}^{\operatorname{pr}}}
+\newcommand{\dconv}{\mathbf{d}_{\mathrm{C}}}
+
+\newcommand{\norm}[2][2=]{\Vert#1 \Vert_{{#2}}}
+
+\newcommand{\supnorm}[1]{\lVert #1 \rVert_{\infty}}
+% 
+\def\PE{\mathsf{E}}
+% 
+\def\Zset{\mathsf{Z}}
+\def\Zsigma{\mathcal{Z}}
+
+\begin{document}
+
+\title{\bf\large\MakeUppercase{%
+Moment bounds for stochastic approximation
+}}
+
+\author{A. A. Naumov, A. S. Rubtsov, S. V. Samsonov, \\ V. V. Ulyanov, M. E. Sheshukova}
+\date{}
+
+\maketitle
+
+\makeatletter
+\renewcommand{\@makefnmark}{}
+\makeatother
+\footnotetext{The work was supported by the grant for research centers in the field of AI provided by the Ministry of Economic Development of the Russian Federation in accordance with the agreement 000000C313925P4E0002 and the agreement with HSE University № 139-15-2025-009.}
+\footnotetext{2020 Mathematics Subject Classification. Primary 62L20; Secondary 60E15, 60J05.}
+
+Consider the problem of finding $\theta^\star\in\mathbb{R}^d$ such that
+$\overline F(\theta^\star)=0$, where the unknown operator
+$\overline F\colon\mathbb{R}^d\to\mathbb{R}^d$ is given by
+$\overline F(\theta)=\mathsf{E}[F(\theta,Z)]$ and $Z$ is a random variable
+taking values in a space $\mathsf{Z}$. In~\cite{robbins1951stochastic}, a recursive procedure
+was proposed for finding~$\theta^\star$:
+\begin{equation}
+\label{eq1}
+\theta_{t+1}=\theta_t-\alpha_t F(\theta_t,Z_t),\qquad
+\theta_0\in\mathbb{R}^d,
+\end{equation}
+where $\{Z_t\}_{t\geqslant 0}$ is a sequence of independent copies of~$Z$. In applications,
+however, one typically needs to consider~\eqref{eq1} with dependent~$Z_t$
+forming a Markov chain~\cite{borkar2008stochastic}. The rate of convergence of~$\theta_t$
+to~$\theta^\star$ has been studied extensively (see~\cite{Juditsky2009},~\cite{rakhlin2012}).
+However, the cited papers rely on assumptions equivalent either to uniform
+boundedness of the iterates~$\theta_t$ or to a bound on the noise
+$\xi_t=F(\theta_t,Z_t)-\overline F(\theta_t)$ that is uniform in~$\theta_t$.
+In this paper, we obtain moment bounds for
+$\Delta_t=\theta_t-\theta^{\star}$ in a broader class of problems
+without assuming that~$\xi_t$ is bounded, and show that the bound also holds
+when $\{Z_t\}_{t\geqslant 0}$ forms a Markov chain.
+
+We begin by outlining the proof when $\{Z_t\}_{t\geqslant0}$ is a sequence of independent random variables.
+Suppose that $F(\,\cdot\,,z)$ is Lipschitz continuous in the Euclidean norm
+for every $z\in\mathsf{Z}$, with constant~$L$. Assume also
+that~$\overline F$ satisfies the strong monotonicity condition
+at~$\theta^\star$ with constant $\mu > 0$: $\langle \overline F(\theta)-
+\overline F(\theta^\star),\theta-\theta^\star\rangle\geqslant
+\mu\|\theta-\theta^\star\|^2$ for all $\theta\in\mathbb{R}^d$.
+Let $\alpha_t={c_0}/{(t+k_0)^\omega}$, where $\omega\in(1/2,1)$, $c_0>0$,
+and $k_0>0$ is sufficiently large. Finally, assume that there exist constants
+$\beta \geqslant 0$ and $\sigma_\star>0$ such that
+$(\mathsf{E}[\|F(\theta^\star,Z)\|^p])^{1/p} \leqslant p^{\beta}\sigma_\star$
+for every $p \geqslant 1$.
+
+The recursion~\eqref{eq1} can be written as $\Delta_{t+1}=
+\Delta_t-\alpha_t \overline F(\theta_t)-\alpha_t\xi_t$, where
+$\{\xi_j\}_{j=0}^{t}$ is a martingale difference sequence. Let
+$\operatorname{g}_{m:n}=\displaystyle\prod_{j=m}^n(1-\mu\alpha_j)$.
+Using the strong monotonicity condition and Burkholder's inequality,
+we obtain the following bound for
+$\operatorname{M}_{t}^{p}:=(\mathsf{E}[\|\Delta_t\|^{2p}])^{2/p}$:
+\begin{align}
+\label{eq2}
+\operatorname{M}_{t+1}^{p}\leqslant
+C_0\biggl(\frac{\alpha_{t+1}}{\alpha_0}\biggr)^2+
+{p^{4\beta}}C_1\alpha_{t+1}^2+p^2C_2\sum_{j=0}^{t}
+\alpha_j^2\operatorname{g}_{j+1:t}^2\Bigl({p^{2\beta}}
+\sqrt{\operatorname{M}_{j}^{p}}+\operatorname{M}_{j}^{p}\Bigr),
+\end{align}
+where $C_0 \asymp \|\Delta_0\|^4$, $C_1 \asymp \sigma_\star^4/\mu^2$,
+and $C_2 \asymp \sigma_\star^2+L^2$. The following theorem is proved
+by induction, with the induction step based on inequality~\eqref{eq2}.
+
+\begin{theorem}
+\label{th1}
+For all $t\geqslant0$ and $p \geqslant 1$, we have
+$$
+(\mathsf{E}[\|\Delta_t\|^{p}])^{1/p}\leqslant
+\overline{\operatorname{C}}_1 p^{{1+\beta}} \sqrt{\alpha_t}\,,
+$$
+where $\overline{\operatorname{C}}_1$ is a constant
+that depends on the problem parameters but is independent of~$p$ and~$t$.
+\end{theorem}
+
+Theorem~\ref{th1} extends to the case where $\{Z_t\}_{t\geqslant 0}$
+is a Markov chain with invariant distribution~$\pi$.
+In this case,~$\overline F$ is defined by
+$\overline F(\theta)=\mathsf{E}_{Z\sim\pi}[F(\theta,Z)]$. The main difficulty
+is that~$\xi_t$ is no longer a martingale difference.
+To address this difficulty, we use the decomposition
+$\xi_t=\xi_t^{(0)}+\xi_t^{(1)}$, based on the Poisson equation
+for Markov chains. The following theorem holds.
+
+
+\begin{theorem}
+\label{th2}
+Suppose that $\{Z_t\}_{t \geqslant 0}$ forms a uniformly geometrically ergodic
+Markov chain with mixing time~$t_{\rm mix}$. Then, for all
+$t\geqslant0$ and $p \geqslant 1$, we have
+$$
+(\mathsf{E}[\|\Delta_t\|^{p}])^{1/p} \leqslant
+\overline{\operatorname{C}}_2 p^{{1+\beta}}t_{\rm mix}\sqrt{\alpha_t}\,,
+$$
+where $\overline{\operatorname{C}}_2$ is a constant
+that depends on the problem parameters but is independent of~$p$ and~$t$.
+\end{theorem}
+
+
+\begin{thebibliography}{9}
+\bibitem{robbins1951stochastic}
+H. Robbins and S. Monro.
+A stochastic approximation method.
+\textit{The Annals of Mathematical Statistics}, 22(3):400--407, 1951.
+
+\bibitem{borkar2008stochastic},
+  Borkar V. S. Stochastic approximation: a dynamical systems viewpoint.  
+\textit{Cambridge University Press, 2008. – Т. 100.}
+
+% \bibitem{Harvey2019}
+% N. J. A. Harvey, C. Liaw, Y. Plan, and S. Randhawa.
+% Tight analyses for non-smooth stochastic gradient descent.
+% \textit{Proceedings of Machine Learning Research}, 99:1579--1613, 2019.
+% Proceedings of the Thirty-Second Conference on Learning Theory.
+\bibitem{Juditsky2009}
+A. Juditsky, A. Nemirovski, G. Lan, and A. Shapiro.
+Robust stochastic approximation approach to stochastic programming.
+\textit{SIAM Journal on Optimization}, 19(4):1574--1609, 2009.
+  
+
+%\bibitem{Sheshukova2026}
+%M. Sheshukova, S. Samsonov, D. Belomestny, E. Moulines,
+%Q.-M. Shao, Z.-S. Zhang, and A. Naumov.
+%Gaussian approximation and multiplier bootstrap for stochastic gradient descent.
+%\textit{International Conference on Artificial Intelligence and Statistics}, 2026.
+
+\bibitem{rakhlin2012}
+A. Rakhlin, O. Shamir, and K. Sridharan.
+Making gradient descent optimal for strongly convex stochastic optimization. In \textit{Proceedings of the 29th International Conference on Machine Learning}, pages 1571--1578.
+\end{thebibliography}
+
+
+{\bf A.\,A.\,Naumov}
+
+National Research University
+
+Higher School of Economics
+
+% Математический институт им. В. А. Стеклова
+
+% Российской академии наук
+
+{\it E-mail}: anaumov@hse.ru
+
+{\bf A.\,S.\,Rubtsov}
+
+National Research University
+
+Higher School of Economics
+
+{\it E-mail}: asrubtsov@hse.ru
+
+{\bf S.\,V.\,Samsonov}
+
+National Research University
+
+Higher School of Economics
+
+{\it E-mail}: svsamsonov@hse.ru
+
+{\bf V.\,V.\,Ulyanov}
+
+National Research University
+
+Higher School of Economics;
+
+Lomonosov Moscow State University
+
+{\it E-mail}: vulyanov@hse.ru
+
+
+{\bf M.\,E.\,Sheshukova}
+
+National Research University
+
+Higher School of Economics
+
+{\it E-mail}: msheshukova@hse.ru
+
+\end{document}
+
+

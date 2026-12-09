@@ -1,0 +1,806 @@
+% APPENDIX -- input this file after \appendix in the original manuscript.
+% The notation macros and all inherited lemma labels are retained.
+% This file is paired with main_results.tex and contains no preamble.
+
+\section{Proof of \texorpdfstring{\Cref{thm:moments}}{the moment bound}}
+\label{sec:proof_of_moments}
+
+We first justify the Poisson decomposition, then prove the squared-error
+and noise estimates, and finally solve the resulting moment recursion.
+All expectations below are taken for the recursion started from the
+specified deterministic $\theta_0$, with no stationarity assumption on
+$z_0$.
+
+The quantities used in the proof have finite moments of every order
+at each fixed time.  Indeed, the oracle assumptions give
+\begin{equation}
+\label{eq:pathwise_growth_bound}
+    \|\Delta_{j+1}\|
+    \leq(1+L\alpha_j)\|\Delta_j\|+\sigma_\star\alpha_j,
+\end{equation}
+and therefore
+\begin{equation}
+    \|\Delta_j\|+\frac{\sigma_\star}{L}
+    \leq\left(\|\Delta_0\|+\frac{\sigma_\star}{L}\right)
+         \prod_{i=0}^{j-1}(1+L\alpha_i).
+\end{equation}
+This deterministic finite-time bound justifies the applications of
+Minkowski's, H\"older's, and martingale inequalities without assuming
+in advance the uniform moment estimates to be proved.
+
+\subsection{Poisson decomposition}
+
+For a bounded measurable vector-valued function $f$ on $\Zset$, write
+$\MKQ f(z)=\int f(z')\MKQ(dz'\mid z)$.  Its Poisson equation is
+\begin{equation}
+\label{eq:pois_solution_equation}
+    \pois{f}{}-\MKQ\pois{f}{}=f-\PE_\pi[f].
+\end{equation}
+The centered solution is given by the series
+\begin{equation}
+\label{eq:poisson_solution}
+    \pois{f}{}(z)
+    =\sum_{k=0}^{\infty}\bigl(\MKQ^k f(z)-\PE_\pi[f]\bigr).
+\end{equation}
+Solutions are unique among bounded functions with invariant mean zero;
+without this normalization they are unique only up to an additive
+constant vector.
+
+\begin{lemma}
+\label{lem:poisson_transform_uniform_bound}
+Suppose \Cref{assum:UGE} holds.  Let $f:\Zset\to\rset^d$ be bounded,
+measurable, and centered under $\pi$.  Then
+\eqref{eq:poisson_solution} converges absolutely and uniformly, solves
+\eqref{eq:pois_solution_equation}, and satisfies
+\begin{equation}
+    \sup_{z\in\Zset}\|\pois{f}{}(z)\|
+    \leq\frac83\taumix\sup_{z\in\Zset}\|f(z)\|.
+\end{equation}
+Moreover, $\PE_\pi[\pois{f}{}]=0$.
+\end{lemma}
+
+\begin{proof}
+By the convention for total variation in \Cref{assum:UGE},
+\begin{align}
+    \|\MKQ^k f(z)\|
+    &=\left\|\int f(z')\{
+          \MKQ^k(dz'\mid z)-\pi(dz')\}\right\|\notag\\
+    &\leq 2\sup_{z'}\|f(z')\|
+             (1/4)^{\lfloor k/\taumix\rfloor}.
+\end{align}
+For vector-valued $f$, the same estimate follows by testing against
+Euclidean unit vectors.  Since
+\begin{equation}
+    \sum_{k=0}^{\infty}(1/4)^{\lfloor k/\taumix\rfloor}
+    =\frac43\taumix,
+\end{equation}
+the series converges uniformly and has the asserted bound.  Uniform
+convergence permits termwise application of $\MKQ$ and integration
+against $\pi$, proving the Poisson equation and the centering property.
+If $h$ is a bounded centered solution of $h=\MKQ h$, then
+$h=\MKQ^k h$ for every $k$.  The same total variation estimate forces
+$h=0$, proving the stated uniqueness.
+\end{proof}
+
+Define
+\begin{equation}
+    \xi(\theta,z)=F(\theta,z)-F(\theta),
+\end{equation}
+so that $\xi_t=\xi(\theta_t,z_t)$ and
+$\PE_\pi[\xi(\theta,\cdot)]=0$ for every fixed $\theta$.
+
+\begin{lemma}
+\label{lem:xi_uniform_bound}
+Under \Cref{assum:lipschitzness,assum:boundneses_at_star,assum:oracle},
+for every $\theta,\theta'\in\rset^d$ and $z\in\Zset$,
+\begin{align}
+    \|\xi(\theta,z)\|
+    &\leq\sigma_\star+2L\|\theta-\theta^\star\|,
+    \label{eq:xi_linear_growth}\\
+    \|\xi(\theta,z)\|^2
+    &\leq\Cxi(1+\|\theta-\theta^\star\|^2),
+    \label{eq:xi_squared_growth}\\
+    \|\xi(\theta,z)-\xi(\theta',z)\|
+    &\leq 2L\|\theta-\theta'\|,
+    \label{eq:xi_lipschitz}
+\end{align}
+where $\Cxi=3\sigma_\star^2\vee6L^2$, as in
+\Cref{lem:xi_t_bound}.
+\end{lemma}
+
+\begin{proof}
+Stationary unbiasedness and the uniform Lipschitz property imply
+\begin{equation}
+    \|F(\theta)-F(\theta')\|
+    \leq\PE_\pi\|F(\theta,z)-F(\theta',z)\|
+    \leq L\|\theta-\theta'\|.
+\end{equation}
+Decompose $\xi(\theta,z)$ into the three terms in
+\eqref{eq:xi_t_definition}.  The triangle inequality proves
+\eqref{eq:xi_linear_growth}, whereas
+$\|a+b+c\|^2\leq3(\|a\|^2+\|b\|^2+\|c\|^2)$ gives
+\begin{equation}
+    \|\xi(\theta,z)\|^2
+    \leq3\sigma_\star^2+6L^2\|\theta-\theta^\star\|^2.
+\end{equation}
+This proves \eqref{eq:xi_squared_growth} and
+\Cref{lem:xi_t_bound}.  Finally, subtracting the two centered oracles
+and applying both Lipschitz estimates proves \eqref{eq:xi_lipschitz}.
+\end{proof}
+
+Apply \Cref{lem:poisson_transform_uniform_bound} to
+$\xi(\theta,\cdot)$ for every fixed $\theta$.  The resulting jointly
+measurable function
+\begin{equation}
+    \pois{\xi}{}(\theta,z)
+    =\sum_{k=0}^{\infty}\MKQ^k\xi(\theta,\cdot)(z)
+\end{equation}
+satisfies
+\begin{equation}
+\label{eq:g_xi_uniform}
+    \sup_{z\in\Zset}\|\pois{\xi}{}(\theta,z)\|
+    \leq\frac83\taumix\sqrt{\Cxi}
+               \sqrt{1+\|\theta-\theta^\star\|^2}.
+\end{equation}
+The centered difference $\xi(\theta,\cdot)-\xi(\theta',\cdot)$ is
+uniformly bounded by $2L\|\theta-\theta'\|$.  Applying the same lemma
+to this difference proves the parameter-Lipschitz estimate
+\begin{equation}
+\label{eq:g_xi_lipschitz}
+    \sup_{z\in\Zset}
+       \|\pois{\xi}{}(\theta,z)-\pois{\xi}{}(\theta',z)\|
+    \leq\frac{16}{3}\taumix L\|\theta-\theta'\|.
+\end{equation}
+In particular, no differentiability of the oracle or of the Poisson
+solution is required.
+
+The Poisson equation gives the exact decomposition
+\begin{equation}
+\label{eq:xi_1_2_definitions}
+    \begin{split}
+        \xi_t^{(0)}
+        &=\pois{\xi}{}(\theta_t,z_{t+1})
+          -\MKQ\pois{\xi}{}(\theta_t,z_t),\\
+        \xi_t^{(1)}
+        &=\pois{\xi}{}(\theta_t,z_t)
+          -\pois{\xi}{}(\theta_t,z_{t+1}).
+    \end{split}
+\end{equation}
+Here $\MKQ$ acts only on the state variable.  The sum of these two
+terms equals $\xi(\theta_t,z_t)$.  Since $\theta_t$ is
+$\mathcal F_t$-measurable and
+$\mathcal L(z_{t+1}\mid\mathcal F_t)=\MKQ(\,\cdot\mid z_t)$,
+\begin{equation}
+\label{eq:martingale_centering}
+    \PE[\xi_t^{(0)}\mid\mathcal F_t]=0.
+\end{equation}
+Thus $\langle\Delta_t,\xi_t^{(0)}\rangle$ is a scalar martingale
+difference, even though $\xi_t$ itself need not be conditionally centered.
+
+\subsection{The squared-error recursion}
+
+\begin{proof}[Proof of \Cref{lem:square_error_rec}]
+Expanding one step of the recursion gives
+\begin{align}
+\label{eq:delta_first_step}
+    \|\Delta_{t+1}\|^2
+    &=\|\Delta_t\|^2
+       -2\alpha_t\langle\Delta_t,F(\theta_t)\rangle
+       -2\alpha_t\langle\Delta_t,\xi_t\rangle
+       +\alpha_t^2\|F(\theta_t,z_t)\|^2.
+\end{align}
+The oracle bound at the root and the Lipschitz assumption imply
+\begin{equation}
+\label{eq:F_uniform_bound}
+    \|F(\theta_t,z_t)\|^2
+    \leq2L^2\|\Delta_t\|^2+2\sigma_\star^2.
+\end{equation}
+Consequently, strong monotonicity at $\theta^\star$ yields
+\begin{align}
+    \|\Delta_{t+1}\|^2
+    &\leq(1-2\mu\alpha_t+2L^2\alpha_t^2)\|\Delta_t\|^2
+       -2\alpha_t\langle\Delta_t,\xi_t\rangle
+       +2\sigma_\star^2\alpha_t^2\notag\\
+    &\leq(1-\mu\alpha_t)\|\Delta_t\|^2
+       -2\alpha_t\langle\Delta_t,\xi_t\rangle
+       +2\sigma_\star^2\alpha_t^2.
+\end{align}
+The last step uses $2L^2\alpha_t\leq\mu$.  The factors
+$1-\mu\alpha_t$ are nonnegative, so the inequality can be unrolled:
+\begin{align}
+\label{eq:unrolled_square_error}
+    \|\Delta_{t+1}\|^2
+    &\leq\gprod{0}{t}\|\Delta_0\|^2
+       +2\sigma_\star^2
+          \sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}\notag\\
+    &\quad-2\sum_{j=0}^{t}\alpha_j\gprod{j+1}{t}
+                  \langle\Delta_j,\xi_j\rangle.
+\end{align}
+The auxiliary step-size lemmas apply with $b=\mu$.  They give
+\begin{equation}
+    \sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}
+    \leq\frac{2\alpha_t}{\mu},
+    \qquad
+    \gprod{0}{t}\leq\frac{\alpha_t}{\alpha_0}.
+\end{equation}
+Substitute these inequalities and
+$\xi_j=\xi_j^{(0)}+\xi_j^{(1)}$ into
+\eqref{eq:unrolled_square_error}.
+\end{proof}
+
+\subsection{The martingale term}
+
+\begin{lemma}
+\label{lem:xi_0_bound}
+Under the assumptions of \Cref{lem:square_error_rec}, for every
+$t\geq0$ and $p\geq2$,
+\begin{align}
+\label{eq:martingale_term_bound}
+    &\PE^{2/p}\!\left[
+       \left|\sum_{j=0}^{t}\alpha_j\gprod{j+1}{t}
+           \langle\Delta_j,\xi_j^{(0)}\rangle\right|^p\right]
+       \notag\\
+    &\qquad\leq
+       4p^2(8\taumix/3)^2\Cxi
+       \sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2
+          \left(\sqrt{\moment{j}{p}}+\moment{j}{p}\right).
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We first record the scalar martingale inequality used here, including
+a verification of its constant.  If $X$ is measurable with respect to
+a sigma-field $\mathcal G$, $\PE[Y\mid\mathcal G]=0$, and $X,Y\in L^p$,
+then
+\begin{equation}
+\label{eq:scalar_martingale_smoothness}
+    \|X+Y\|_{L^p}^2
+    \leq\|X\|_{L^p}^2+(p-1)\|Y\|_{L^p}^2.
+\end{equation}
+For $p=2$ this is orthogonality.  For $p>2$, set
+$h(s)=\PE|X+sY|^p$ and
+$\psi_\varepsilon(s)=(\varepsilon+h(s))^{2/p}$ with $\varepsilon>0$.
+Differentiation and H\"older's inequality show that
+\begin{align}
+    \psi_\varepsilon''(s)
+    &\leq2(p-1)(\varepsilon+h(s))^{2/p-1}
+            \PE[|X+sY|^{p-2}Y^2]\notag\\
+    &\leq2(p-1)\|Y\|_{L^p}^2.
+\end{align}
+The omitted term in the first line is nonpositive because $2/p-1<0$.
+Also $\psi_\varepsilon'(0)=0$ by conditional centering.  Integrating
+the second-derivative bound over $s\in[0,1]$ and letting
+$\varepsilon\downarrow0$ proves
+\eqref{eq:scalar_martingale_smoothness}.
+Iterating this inequality for scalar martingale differences $d_j$ gives
+\begin{equation}
+\label{eq:scalar_burkholder_bound}
+    \left\|\sum_{j=0}^{t}d_j\right\|_{L^p}^2
+    \leq(p-1)\sum_{j=0}^{t}\|d_j\|_{L^p}^2
+    \leq p^2\sum_{j=0}^{t}\|d_j\|_{L^p}^2.
+\end{equation}
+
+For the present martingale differences, \eqref{eq:g_xi_uniform} and
+\eqref{eq:xi_1_2_definitions} imply
+\begin{equation}
+    \|\xi_j^{(0)}\|
+    \leq 2(8\taumix/3)\sqrt{\Cxi}
+                           \sqrt{1+\|\Delta_j\|^2}.
+\end{equation}
+Thus, using Minkowski in $L^{p/2}$ and then Lyapunov's inequality,
+\begin{align}
+\label{eq:lyapunov_application}
+    \|\langle\Delta_j,\xi_j^{(0)}\rangle\|_{L^p}^2
+    &\leq4(8\taumix/3)^2\Cxi
+           \bigl\|\|\Delta_j\|^2+\|\Delta_j\|^4\bigr\|_{L^{p/2}}
+           \notag\\
+    &\leq4(8\taumix/3)^2\Cxi
+       \left(\PE^{2/p}[\|\Delta_j\|^p]
+             +\PE^{2/p}[\|\Delta_j\|^{2p}]\right)\notag\\
+    &\leq4(8\taumix/3)^2\Cxi
+          \left(\sqrt{\moment{j}{p}}+\moment{j}{p}\right).
+\end{align}
+Now apply \eqref{eq:scalar_burkholder_bound} to
+$d_j=\alpha_j\gprod{j+1}{t}
+\langle\Delta_j,\xi_j^{(0)}\rangle$,
+which are centered conditionally on $\mathcal F_j$ by
+\eqref{eq:martingale_centering}.
+\end{proof}
+
+\subsection{The Markovian residual}
+
+\begin{lemma}
+\label{lem:discret_ibp}
+For vector sequences $(v_j)_{j=0}^{t}$ and $(A_j)_{j=0}^{t+1}$,
+\begin{equation}
+    \sum_{j=0}^{t}\langle v_j,A_j-A_{j+1}\rangle
+    =\langle v_0,A_0\rangle-\langle v_t,A_{t+1}\rangle
+       +\sum_{j=1}^{t}\langle v_j-v_{j-1},A_j\rangle.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Reindex the second sum on the left-hand side as
+$\sum_{j=1}^{t+1}\langle v_{j-1},A_j\rangle$ and collect the two
+boundary terms and the terms with $1\leq j\leq t$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:xi_1_bound}
+Under the assumptions of \Cref{lem:square_error_rec}, for every
+$t\geq0$ and $p\geq2$,
+\begin{align}
+\label{eq:markov_term_bound}
+    &\PE^{2/p}\!\left[
+       \left|\sum_{j=0}^{t}\alpha_j\gprod{j+1}{t}
+             \langle\Delta_j,\xi_j^{(1)}\rangle\right|^p\right]
+       \notag\\
+    &\quad\leq
+       64(8\taumix/3)^2\Cxi
+         \bigl[1+(L^2+\sigma_\star^2)\Com\bigr]
+       \sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2
+          \left(\sqrt{\moment{j}{p}}+\moment{j}{p}\right)
+          \notag\\
+    &\qquad\quad+
+       \frac{32(8\taumix/3)^2\Cxi\sigma_\star^2}{\mu^2}\alpha_t^2.
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Fix $t$ and $p$.  In this proof only, abbreviate
+\begin{equation}
+\label{eq:residual_local_notation}
+    a_j=\alpha_j\gprod{j+1}{t},\qquad
+    B_j(z)=\pois{\xi}{}(\theta_j,z),\qquad
+    D=(8\taumix/3)^2\Cxi,
+\end{equation}
+and put
+\begin{equation}
+    h_j=\sqrt{\moment{j}{p}}+\moment{j}{p},
+    \qquad H=\sum_{j=0}^{t}a_j^2h_j.
+\end{equation}
+All these abbreviations are local to this proof.
+For any random state $z$, the uniform bound
+\eqref{eq:g_xi_uniform} gives
+\begin{equation}
+\label{eq:basic_poisson_product}
+    \|\langle\Delta_j,B_j(z)\rangle\|_{L^p}^2
+    \leq D h_j.
+\end{equation}
+Indeed, the squared pointwise product is bounded by
+$D(\|\Delta_j\|^2+\|\Delta_j\|^4)$, and the argument in
+\eqref{eq:lyapunov_application} applies.  No independence between
+$z$ and $\Delta_j$ is needed.
+
+\paragraph{Exact summation by parts.}
+Expanding and reindexing the residual sum, equivalently applying
+\Cref{lem:discret_ibp} and collecting the changes in the parameter,
+yields
+\begin{align}
+\label{eq:exact_residual_decomposition}
+    \sum_{j=0}^{t}a_j\langle\Delta_j,\xi_j^{(1)}\rangle
+    &=a_0\langle\Delta_0,B_0(z_0)\rangle
+       -a_t\langle\Delta_t,B_t(z_{t+1})\rangle\notag\\
+    &\quad+\sum_{j=1}^{t}(a_j-a_{j-1})
+                     \langle\Delta_j,B_j(z_j)\rangle\notag\\
+    &\quad+\sum_{j=1}^{t}a_{j-1}
+                     \langle\Delta_j-\Delta_{j-1},B_j(z_j)\rangle\notag\\
+    &\quad+\sum_{j=1}^{t}a_{j-1}
+                     \langle\Delta_{j-1},B_j(z_j)-B_{j-1}(z_j)\rangle.
+\end{align}
+To verify this identity directly, the interior summand before expansion
+is
+$a_j\langle\Delta_j,B_j(z_j)\rangle
+-a_{j-1}\langle\Delta_{j-1},B_{j-1}(z_j)\rangle$.
+In particular, the terminal Poisson function in
+\eqref{eq:exact_residual_decomposition} is evaluated at $\theta_t$,
+not at $\theta_{t+1}$.  This is important for obtaining a recursion
+involving moments only up to time $t$.
+
+Let $T_1$ be the squared $L^p$ norm of the two boundary terms together,
+and let $T_2,T_3,T_4$ be the squared $L^p$ norms of the three sums in
+\eqref{eq:exact_residual_decomposition}, in their displayed order.
+Minkowski's inequality implies
+\begin{equation}
+\label{eq:T_decomposition}
+    \left\|\sum_{j=0}^{t}a_j
+                 \langle\Delta_j,\xi_j^{(1)}\rangle\right\|_{L^p}^2
+    \leq4(T_1+T_2+T_3+T_4).
+\end{equation}
+
+\paragraph{Boundary terms.}
+By \eqref{eq:basic_poisson_product},
+\begin{equation}
+\label{eq:T1_bound}
+    T_1\leq2D(a_0^2h_0+a_t^2h_t)\leq4DH.
+\end{equation}
+The last bound also covers $t=0$, when the two endpoints have the
+same index.
+
+\paragraph{Change of weights.}
+The step-size estimates in \Cref{lem:alpha_delta,lem:P_alpha_ineq}
+imply, for $1\leq j\leq t$,
+\begin{equation}
+\label{eq:weight_difference_bound}
+    0\leq a_j-a_{j-1}
+    \leq2\mu\alpha_j^2\gprod{j+1}{t},
+    \qquad a_{j-1}\leq a_j.
+\end{equation}
+By Minkowski, \eqref{eq:basic_poisson_product}, and Cauchy--Schwarz,
+\begin{align}
+\label{eq:T2_bound}
+    T_2
+    &\leq4\mu^2D
+        \left(\sum_{j=1}^{t}\alpha_j^2\gprod{j+1}{t}
+                        \sqrt{h_j}\right)^2\notag\\
+    &\leq4\mu^2D\Com
+             \sum_{j=1}^{t}\alpha_j^2\gprod{j+1}{t}^2h_j
+     \leq4\mu^2D\Com H.
+\end{align}
+
+\paragraph{Change of iterates.}
+The recursion gives
+\begin{equation}
+\label{eq:Delta_Delt}
+    \|\Delta_j-\Delta_{j-1}\|
+    \leq\alpha_{j-1}
+       (L\|\Delta_{j-1}\|+\sigma_\star).
+\end{equation}
+Combining this with \eqref{eq:g_xi_uniform} and
+$2uv\leq u^2+v^2$ yields
+\begin{align}
+    |\langle\Delta_j-\Delta_{j-1},B_j(z_j)\rangle|
+    &\leq\sqrt D\alpha_{j-1}
+       (\sigma_\star+L\|\Delta_{j-1}\|)(1+\|\Delta_j\|)\notag\\
+    &\leq\sqrt D\alpha_{j-1}
+       \left\{\sigma_\star+L\|\Delta_{j-1}\|
+          +\sigma_\star\|\Delta_j\|
+          +\tfrac L2\|\Delta_{j-1}\|^2
+          +\tfrac L2\|\Delta_j\|^2\right\}.
+\end{align}
+For brevity in the next three displays set
+\begin{equation}
+    u_j=L\moment{j-1}{p}^{1/4}
+         +\sigma_\star\moment{j}{p}^{1/4}
+         +\tfrac L2\sqrt{\moment{j-1}{p}}
+         +\tfrac L2\sqrt{\moment{j}{p}}.
+\end{equation}
+Taking $L^p$ norms and separating the constant term \emph{before}
+applying Cauchy--Schwarz gives
+\begin{align}
+\label{eq:T3_constant_split}
+    T_3
+    &\leq2D\sigma_\star^2
+       \left(\sum_{j=1}^{t}\alpha_{j-1}^2\gprod{j}{t}\right)^2
+       +2D\left(\sum_{j=1}^{t}
+                    \alpha_{j-1}^2\gprod{j}{t}u_j\right)^2\notag\\
+    &\leq\frac{8D\sigma_\star^2\alpha_t^2}{\mu^2}
+       +2D\Com\sum_{j=1}^{t}
+                       \alpha_{j-1}^2\gprod{j}{t}^2u_j^2.
+\end{align}
+The first sum is at most $2\alpha_t/\mu$ by
+\Cref{lem:rate_of_convergence}.  The second estimate uses
+$\sum_{j=1}^{t}\alpha_{j-1}^2\leq\Com$.  Moreover,
+\begin{equation}
+    u_j^2\leq4\left\{
+       L^2\sqrt{\moment{j-1}{p}}
+       +\sigma_\star^2\sqrt{\moment{j}{p}}
+       +\tfrac{L^2}{4}\moment{j-1}{p}
+       +\tfrac{L^2}{4}\moment{j}{p}\right\}.
+\end{equation}
+Terms indexed by $j-1$ are reindexed directly.  For terms indexed by
+$j$, use
+$\alpha_{j-1}^2\gprod{j}{t}^2=a_{j-1}^2\leq a_j^2$.
+It follows that
+\begin{equation}
+\label{eq:T3_bound}
+    T_3\leq\frac{8D\sigma_\star^2\alpha_t^2}{\mu^2}
+             +8D\Com(L^2+\sigma_\star^2)H.
+\end{equation}
+Applying Cauchy--Schwarz to the constant term together with $u_j$
+would instead produce an unnecessary term of order $\alpha_t$.
+The separation in \eqref{eq:T3_constant_split} retains the
+$\alpha_t^2$ forcing term needed for the moment recursion.
+
+\paragraph{Change of the Poisson parameter.}
+Equations \eqref{eq:g_xi_lipschitz} and \eqref{eq:Delta_Delt} imply
+\begin{align}
+    &|\langle\Delta_{j-1},B_j(z_j)-B_{j-1}(z_j)\rangle|\notag\\
+    &\qquad\leq2(8\taumix/3)L\alpha_{j-1}
+          \left(\sigma_\star\|\Delta_{j-1}\|
+                          +L\|\Delta_{j-1}\|^2\right).
+\end{align}
+Minkowski and Cauchy--Schwarz therefore give
+\begin{align}
+    T_4
+    &\leq 8(8\taumix/3)^2L^2\Com
+       \sum_{j=1}^{t}a_{j-1}^2
+          \left(\sigma_\star^2\sqrt{\moment{j-1}{p}}
+                            +L^2\moment{j-1}{p}\right)\notag\\
+    &\leq2D\Com(L^2+\sigma_\star^2)H.
+    \label{eq:T4_bound}
+\end{align}
+For the last inequality, use $\Cxi\geq6L^2$ and the definition of $D$.
+
+\paragraph{Collecting the bounds.}
+Since $\mu\leq L$, substituting
+\eqref{eq:T1_bound}, \eqref{eq:T2_bound}, \eqref{eq:T3_bound}, and
+\eqref{eq:T4_bound} into \eqref{eq:T_decomposition} gives
+\begin{align}
+    \left\|\sum_{j=0}^{t}a_j
+                 \langle\Delta_j,\xi_j^{(1)}\rangle\right\|_{L^p}^2
+    &\leq D\{16+16\mu^2\Com
+                    +40(L^2+\sigma_\star^2)\Com\}H
+          +\frac{32D\sigma_\star^2\alpha_t^2}{\mu^2}\notag\\
+    &\leq64D\{1+(L^2+\sigma_\star^2)\Com\}H
+          +\frac{32D\sigma_\star^2\alpha_t^2}{\mu^2}.
+\end{align}
+This is \eqref{eq:markov_term_bound}.
+\end{proof}
+
+\subsection{Closing and solving the moment recursion}
+
+\begin{lemma}
+\label{lem:union_recursion}
+Under the assumptions of \Cref{thm:moments}, including
+\eqref{eq:moment_stepsize_restriction}, the constants in
+\eqref{eq:C_i_definitions} and \eqref{eq:Cmoment_definition} satisfy
+\begin{equation}
+\label{eq:strong_moment_bound}
+    \moment{t}{p}\leq\Cmoment p^4\alpha_t^2,
+    \qquad t\geq0.
+\end{equation}
+Consequently, \eqref{eq:main_moment_bound} holds for every $t\geq0$.
+\end{lemma}
+
+\begin{proof}
+Taking $L^p$ norms in \Cref{lem:square_error_rec} and using the
+triangle inequality is legitimate even though the two stochastic
+terms can have either sign: its nonnegative left-hand side is
+pointwise bounded above by the absolute value of the right-hand side.
+The inequality $(a+b+c)^2\leq3(a^2+b^2+c^2)$ then gives
+\begin{align}
+\label{eq:minkowski_square_step}
+    \moment{t+1}{p}
+    &\leq 3\alpha_t^2
+       \left(\frac{4\sigma_\star^2}{\mu}
+                        +\frac{\|\Delta_0\|^2}{\alpha_0}\right)^2
+                        \notag\\
+    &\quad+12\PE^{2/p}\!\left[
+       \left|\sum_{j=0}^{t}\alpha_j\gprod{j+1}{t}
+                \langle\Delta_j,\xi_j^{(0)}\rangle\right|^p\right]
+                \notag\\
+    &\quad+12\PE^{2/p}\!\left[
+       \left|\sum_{j=0}^{t}\alpha_j\gprod{j+1}{t}
+                \langle\Delta_j,\xi_j^{(1)}\rangle\right|^p\right].
+\end{align}
+The deterministic term is bounded by
+\begin{equation}
+    6\|\Delta_0\|^4(\alpha_t/\alpha_0)^2
+       +\frac{96\sigma_\star^4}{\mu^2}\alpha_t^2.
+\end{equation}
+Use \Cref{lem:xi_0_bound,lem:xi_1_bound} for the other terms.
+To check the numerical coefficient in \eqref{eq:C_i_definitions},
+write temporarily $D=(8\taumix/3)^2\Cxi$ and
+$x=(L^2+\sigma_\star^2)\Com$.  The coefficient of the convolution
+sum is at most
+\begin{equation}
+    48p^2D+768D(1+x)
+    \leq p^2\,256D(1+x)=p^2C_2,
+\end{equation}
+where $p^2\geq4$ was used.  The residual forcing term is
+$384D\sigma_\star^2\alpha_t^2/\mu^2$.
+Thus \eqref{eq:minkowski_square_step} proves exactly
+\eqref{eq:closed_moment_recursion} with the stated $C_0,C_1,C_2$.
+
+We now prove \eqref{eq:strong_moment_bound} by induction in $t$ for
+an arbitrary fixed admissible real $p\geq2$.  The base case follows from
+\begin{equation}
+    \moment{0}{p}=\|\Delta_0\|^4,
+    \qquad
+    \Cmoment\geq C_0/\alpha_0^2
+              =6\|\Delta_0\|^4/\alpha_0^2.
+\end{equation}
+Suppose that
+\begin{equation}
+\label{eq:induction_assumption}
+    \moment{j}{p}\leq\Cmoment p^4\alpha_j^2,
+    \qquad 0\leq j\leq t.
+\end{equation}
+The factors in \eqref{eq:gprod_definition} belong to $[0,1]$;
+therefore $\gprod{j+1}{t}^2\leq\gprod{j+1}{t}$.
+Applying \Cref{lem:rate_of_convergence} with $b=\mu$ and
+$q=3,4$ gives
+\begin{equation}
+\label{eq:convolutions_for_induction}
+    \sum_{j=0}^{t}\alpha_j^3\gprod{j+1}{t}^2
+       \leq\frac{2\alpha_t^2}{\mu},
+    \qquad
+    \sum_{j=0}^{t}\alpha_j^4\gprod{j+1}{t}^2
+       \leq\frac{2\alpha_t^3}{\mu}.
+\end{equation}
+Substitution of \eqref{eq:induction_assumption} into the recursion yields
+\begin{align}
+\label{eq:indiction_reducing}
+    \moment{t+1}{p}
+    &\leq C_0(\alpha_t/\alpha_0)^2+C_1\alpha_t^2
+       +p^4C_2\sqrt{\Cmoment}
+                \sum_{j=0}^{t}\alpha_j^3\gprod{j+1}{t}^2
+                \notag\\
+    &\quad+p^6C_2\Cmoment
+                \sum_{j=0}^{t}\alpha_j^4\gprod{j+1}{t}^2
+                \notag\\
+    &\leq\alpha_t^2\left\{
+       \frac{C_0}{\alpha_0^2}+C_1
+       +\frac{2p^4C_2\sqrt{\Cmoment}}{\mu}
+       +\frac{2p^6C_2\Cmoment\alpha_t}{\mu}\right\}.
+\end{align}
+Each of the four terms in braces is at most
+$\Cmoment p^4/8$.  Indeed,
+\begin{align}
+    \frac{C_0}{\alpha_0^2}
+       &\leq\Cmoment\leq\frac{\Cmoment p^4}{8},
+    &C_1&\leq\Cmoment\leq\frac{\Cmoment p^4}{8},\notag\\
+    \frac{2p^4C_2\sqrt{\Cmoment}}{\mu}
+       &\leq\frac{\Cmoment p^4}{8},
+    &\frac{2p^6C_2\Cmoment\alpha_t}{\mu}
+       &\leq\frac{\Cmoment p^4}{8}.
+\end{align}
+The first line uses $p^4\geq16$, the third inequality uses
+$\sqrt{\Cmoment}\geq16C_2/\mu$, and the fourth uses
+$\alpha_t\leq\alpha_0$ and
+$p^2C_2\alpha_0\leq\mu/16$.
+It follows that
+\begin{equation}
+    \moment{t+1}{p}\leq\tfrac12\Cmoment p^4\alpha_t^2.
+\end{equation}
+Finally, \Cref{lem:alpha_delta} and $\mu\alpha_{t+1}\leq1/2$ imply
+\begin{equation}
+    \frac{\alpha_t}{\alpha_{t+1}}
+    \leq1+\frac{\mu\alpha_{t+1}}{16}
+    \leq\frac{33}{32}<\sqrt2.
+\end{equation}
+Hence $\alpha_t^2/2\leq\alpha_{t+1}^2$, completing the induction.
+Since $\alpha_{t+1}\leq\alpha_t$, the stronger estimate
+\eqref{eq:strong_moment_bound} implies
+\eqref{eq:main_moment_bound}.  Taking fourth roots proves the norm
+bound in \Cref{thm:moments}, and Markov's inequality proves
+\eqref{eq:moment_tail_bound}.
+\end{proof}
+
+\section{Auxiliary Lemmas}
+\subsection{Properties of the step-size sequence}
+\label{appendix:step_size}
+
+The three lemmas below are stated with the same step-size conditions
+and include proofs.  In particular, the convolution estimate covers
+$q=4$ and sums beginning at index $0$, both of which are needed in
+\eqref{eq:convolutions_for_induction}.
+
+\begin{lemma}
+\label{lem:rate_of_convergence}
+Let $b,c_0>0$,
+$\alpha_k=c_0/(k+k_0)^\omega$ for $k\geq0$, with
+$\omega\in(1/2,1)$ and an integer $k_0\geq1$.  Suppose that
+\begin{equation}
+\label{eq:generic_step_conditions}
+    b\alpha_0\leq\tfrac12,
+    \qquad k_0^{1-\omega}\geq\frac{32}{bc_0}.
+\end{equation}
+Then, for every $q\in(1,4]$ and $k\geq0$,
+\begin{equation}
+\label{eq:convolution_bound_generic}
+    \sum_{j=0}^{k}\alpha_j^q
+            \prod_{\ell=j+1}^{k}(1-b\alpha_\ell)
+    \leq\frac{2}{b}\alpha_k^{q-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $S_k$ for the sum in \eqref{eq:convolution_bound_generic}.
+The claim at $k=0$ follows from $b\alpha_0\leq1/2$.
+For $k\geq1$, put $s=b\alpha_k\in(0,1/2]$.
+By \Cref{lem:alpha_delta},
+\begin{equation}
+    \left(\frac{\alpha_{k-1}}{\alpha_k}\right)^{q-1}
+       \leq(1+s/16)^3\leq1+s/4.
+\end{equation}
+For the last inequality, expand the cubic and use $s\leq1/2$.
+It follows that
+\begin{equation}
+    (1-s)\left(\frac{\alpha_{k-1}}{\alpha_k}\right)^{q-1}
+       \leq(1-s)(1+s/4)\leq1-3s/4.
+\end{equation}
+If the induction hypothesis holds at $k-1$, then
+\begin{align}
+    S_k
+    &=(1-b\alpha_k)S_{k-1}+\alpha_k^q\notag\\
+    &\leq\frac{2}{b}\alpha_k^{q-1}(1-3b\alpha_k/4)
+                      +\alpha_k^q\notag\\
+    &=\frac{2}{b}\alpha_k^{q-1}-\tfrac12\alpha_k^q
+     \leq\frac{2}{b}\alpha_k^{q-1}.
+\end{align}
+This completes the induction.
+\end{proof}
+
+\begin{lemma}
+\label{lem:alpha_delta}
+Under \eqref{eq:generic_step_conditions}, for every $k\geq0$,
+\begin{equation}
+\label{eq:step_ratio_sharp}
+    1\leq\frac{\alpha_k}{\alpha_{k+1}}
+       \leq1+\frac{b\alpha_{k+1}}{16},
+    \qquad
+    0\leq\alpha_k-\alpha_{k+1}
+       \leq\frac{b}{16}\alpha_{k+1}^2.
+\end{equation}
+In particular, $\alpha_k/\alpha_{k+1}\leq1+b\alpha_{k+1}$.
+\end{lemma}
+
+\begin{proof}
+Let $x=k+k_0\geq1$.  Concavity of $u\mapsto u^\omega$ gives
+\begin{equation}
+    \frac{\alpha_k}{\alpha_{k+1}}
+    =(1+1/x)^\omega\leq1+\omega/x\leq1+1/x.
+\end{equation}
+Also,
+\begin{equation}
+    \frac{1/x}{\alpha_{k+1}}
+       =\frac{(x+1)^\omega}{c_0x}
+       \leq\frac{2}{c_0x^{1-\omega}}
+       \leq\frac{2}{c_0k_0^{1-\omega}}\leq\frac{b}{16}.
+\end{equation}
+This proves the ratio estimate; multiplying its excess over $1$
+by $\alpha_{k+1}$ proves the difference estimate.
+\end{proof}
+
+\begin{lemma}
+\label{lem:P_alpha_ineq}
+Under \eqref{eq:generic_step_conditions}, for $0\leq j\leq k$,
+\begin{equation}
+\label{eq:weighted_step_bound}
+    \alpha_j\prod_{\ell=j+1}^{k}(1-b\alpha_\ell)\leq\alpha_k.
+\end{equation}
+More precisely, if
+$a_j=\alpha_j\prod_{\ell=j+1}^{k}(1-b\alpha_\ell)$ for a fixed $k$,
+then, for $1\leq j\leq k$,
+\begin{equation}
+\label{eq:weighted_step_difference}
+    0\leq a_j-a_{j-1}
+       \leq2b\alpha_j^2\prod_{\ell=j+1}^{k}(1-b\alpha_\ell).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $s=b\alpha_j\leq1/2$.  By \Cref{lem:alpha_delta},
+\begin{equation}
+    \frac{\alpha_{j-1}}{\alpha_j}(1-b\alpha_j)
+       \leq(1+s/16)(1-s)\leq1.
+\end{equation}
+Thus $a_{j-1}\leq a_j$; iteration proves
+\eqref{eq:weighted_step_bound} since $a_k=\alpha_k$.
+Moreover,
+\begin{align}
+    a_j-a_{j-1}
+    &=\{\alpha_j-\alpha_{j-1}
+                    +b\alpha_j\alpha_{j-1}\}
+           \prod_{\ell=j+1}^{k}(1-b\alpha_\ell)\notag\\
+    &\leq b\alpha_j\alpha_{j-1}
+           \prod_{\ell=j+1}^{k}(1-b\alpha_\ell)\notag\\
+    &\leq2b\alpha_j^2
+           \prod_{\ell=j+1}^{k}(1-b\alpha_\ell),
+\end{align}
+where $\alpha_{j-1}/\alpha_j\leq33/32<2$.
+The lower bound was already proved by monotonicity of the weights.
+\end{proof}
+
+For completeness, the bound on $\Com$ follows by comparison with an
+integral:
+\begin{equation}
+    \Com
+       =c_0^2\sum_{j=0}^{\infty}(j+k_0)^{-2\omega}
+       \leq c_0^2\left\{k_0^{-2\omega}
+                  +\int_0^\infty(x+k_0)^{-2\omega}\,dx\right\}
+       =c_0^2\left(k_0^{-2\omega}
+                    +\frac{k_0^{1-2\omega}}{2\omega-1}\right).
+\end{equation}

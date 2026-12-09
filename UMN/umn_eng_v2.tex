@@ -1,0 +1,297 @@
+\documentclass{article}
+\usepackage[T2A]{fontenc}%
+\usepackage[utf8]{inputenc} % use UTF-8 encoding
+
+%\usepackage[cp1251]{inputenc} %for Windows
+
+
+\usepackage[english,russian]{babel}
+
+\usepackage{microtype} %чтобы нормальные переносы были 
+
+\emergencystretch=3em %чтобы нормальные переносы были 
+
+\usepackage[tbtags]{amsmath}
+\usepackage{amsfonts,amssymb,mathrsfs,amscd,comment}
+\usepackage{umnbib} 
+\usepackage{bbm}
+\usepackage{makecell}
+\usepackage{pifont}
+\usepackage{xargs}    % for \newcommandx
+\usepackage{ifthen}   % for \ifthenelse
+\usepackage{graphicx} % for \rotatebox
+\usepackage{nicefrac} % for \nicefrac
+\usepackage{upgreek}  % for \upgamma, \uptau
+
+\usepackage[colorlinks=true,
+            citecolor=blue,
+            linkcolor=blue,
+            urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+\newtheorem{theorem}{Theorem}
+\Crefname{theorem}{Теорему}{Теоремы}
+
+
+\overfullrule10pt
+
+\voffset-30mm\hoffset-15mm\mag1200
+\textheight 230mm\textwidth 140mm\normalbaselineskip=12.5pt %4.39mm
+
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\Pb}{\mathsf{P}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\eqsp}{\;}
+\newcommand{\ConstC}{\operatorname{C}}
+\newcommand{\rme}{\mathrm{e}}
+\newcommand{\CSEQ}[1]{\varrho^{#1}}
+\newcommand{\e}{\mathbf{e}}
+\newcommand{\Lam}{\mathbf{\Lambda}}
+\newcommand{\bMKQ}{\mathbf{P}}
+\newcommand{\MKQ}{\mathrm{P}}
+\newcommand{\mumin}{\mu_{\operatorname{min}}}
+\newcommand{\one}[1]{\mathbb{I}\{#1\}}
+\newcommand{\totMKQ}{\bar{\mathrm{P}}}
+\newcommand{\beps}{\boldsymbol{\varepsilon}}
+\def\nset{\ensuremath{\mathbb{N}}}
+\newcommand{\pois}[2]{\boldsymbol{g}^{#1}_{#2}}
+\def\taumix{t_{\operatorname{mix}}}
+\def\tvdist{\mathsf{d}_{\operatorname{tv}}}
+\def\Conv{\operatorname{Conv}}
+\newcommand{\Bellman}{\mathcal{T}}
+\def\kolmogorov{\rho^{\Conv}}
+\def\nset{\ensuremath{\mathbb{N}}}
+\def\rset{\mathbb{R}}
+\def\Xset{\mathsf{X}}
+\def\Xsigma{\mathcal{X}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\Sigmabf}{\boldsymbol{\Sigma}}
+\newcommand{\wH}{\widehat{H}}
+\newcommand{\wR}{\widehat{\mathrm{R}}}
+\newcommand{\Cxi}{\operatorname{C}_{\xi}}
+\newcommand{\Com}{\operatorname{C}_{\omega}}
+\newcommand{\Cmoment}{\operatorname{C}_{\mathrm{M}}}
+\def\noisecovmarkov{\Sigma^{(\Markov)}_\varepsilon}
+\newcommand{\moment}[2]{\mathrm{M}_{#1}^{#2}}
+\newcommand{\gprod}[2]{\mathrm{g}_{#1:#2}}
+\newcommand{\Rlast}{\mathrm{R}^{\operatorname{last}}}
+\newcommand{\Rpr}{\mathrm{R}^{\operatorname{pr}}}
+\newcommand{\dconv}{\mathbf{d}_{\mathrm{C}}}
+
+\newcommand{\norm}[2][2=]{\Vert#1 \Vert_{{#2}}}
+
+\newcommand{\supnorm}[1]{\lVert #1 \rVert_{\infty}}
+% 
+\def\PE{\mathsf{E}}
+% 
+\def\Zset{\mathsf{Z}}
+\def\Zsigma{\mathcal{Z}}
+
+\begin{document}
+
+\title{\bf\large\MakeUppercase{%
+Моментные оценки для стохастической аппроксимации
+}}
+
+\author{ A.\,A.\,Naumov, A.\,S.\,Rubtsov, S.\,V.\,Samsonov, \\ V.\,V.\,Ulyanov, M.\,E.\,Sheshukova}
+\date{}
+
+\maketitle
+
+\makeatletter
+\renewcommand{\@makefnmark}{}
+\makeatother
+\footnotetext{Публикация подготовлена за счет средств гранта на поддержку исследовательских центров в сфере искусственного интеллекта, предоставленного Министерством экономического развития Российской Федерации (идентификатор соглашения о предоставлении субсидии 000000Ц313925P4E0002) и договором с  ФГАОУ ВО «Национальный исследовательский университет «Высшая школа экономики» от «23» июня 2025 г. № 139-15-2025-009}
+
+Consider the problem of finding a point 
+\(\theta^\star\in\rset^d\), such that \(
+   \bar  F(\theta^\star)=0, \)
+where the operator \(\bar F:\rset^d\to\rset^d\) is defined by
+\(\bar F(\theta)=\PE\big[F(\theta,Z)\big].
+\)
+Here \(Z\) is a random variable defined on a measurable space
+\((\Zset,\Zsigma)\). In the seminal work \cite{robbins1951stochastic}, a recursive procedure for finding \(\theta^\star\)
+was proposed
+\begin{equation}
+\textstyle
+    \label{eq:sgd_recursion_main}
+    \theta_{t+1}
+    =
+    \theta_t-\alpha_t F(\theta_t,Z_t),
+    \qquad
+    \theta_0\in\rset^d,
+\end{equation}
+where the sequence \(\{Z_t\}_{t\ge 0}\) consists of independent copies of \(Z\).
+Subsequent works \cite{Juditsky2009, rakhlin2012, Benveniste1990, Harvey2019, Sheshukova2026} established convergence results for \(\theta_t\) under the assumption of uniform boundedness of the noise \(
+    \xi_t = F(\theta_t,Z_t)-\bar  F(\theta_t)
+\).
+The work \cite{Zhang2026} substantially advanced the analysis for unbounded \(\xi_t\) , but its technique is tailored to the case of independent observations.
+In the present work, we obtain a new result for a broader class of problems without assuming boundedness of the quantities \(\xi_t\) (see \eqref{eq:noise_bound}) and allowing an extension to the case of dependent observations \(Z_t\).
+
+Assume that, for all \(z\in\Zset\), the mapping \(F(\,\cdot\,,z)\) is Lipschitz continuous in the Euclidean norm with constant \(L\).
+Next, assume that the operator \(\bar F\) satisfies the strong monotonicity condition at the point
+\(\theta^\star\) with constant \(\mu\):
+\begin{equation}
+\textstyle
+\label{eq:strong_monotonicity}
+    \big\langle \bar F(\theta)-\bar F(\theta^\star)\,,\theta-\theta^\star\big\rangle
+    \ge
+    \mu\|\theta-\theta^\star\|^2,
+    \qquad
+    \theta\in\rset^d .
+\end{equation} 
+Assume also that
+\(\alpha_t=
+    {c_0}/{(t+k_0)^\omega}\eqsp,\) where
+    \(\omega\in(1/2,1)\),
+ \(c_0>0\), and \(k_0\) is sufficiently large. Finally, we assume that
+there exist constants \(\beta \ge 0\) and  \(\sigma_\star>0\) such that for any \(p\ge 1\)
+\begin{equation}
+    \label{eq:bounded_at_solution}
+    \PE^{1/p}\big[\|F(\theta^\star,z)\|^p\big]
+    \le
+    p^{\beta}\sigma_\star,
+    \qquad
+    z\in\Zset .
+\end{equation}
+Set \(    \Delta_t=\theta_t-\theta^\star
+\). Note that the recursion \eqref{eq:sgd_recursion_main} can be written as
+\[
+    \Delta_{t+1}
+    =
+    \Delta_t-\alpha_t \bar  F(\theta_t)-\alpha_t\xi_t,
+\]
+The
+\(\mathcal F_{t-1}\)-measurability of \(\theta_t\) implies that \(\{\xi_j\}_{j=0}^{t}\) forms a martingale difference sequence with respect to the filtration \(\mathcal F_j=\sigma(Z_0,\ldots,Z_j)\). We note that the moments of \(\xi_j\) are controlled by \(\sigma^\star\) and the moments of the error at step \(j\):
+{
+\begin{align}
+    \label{eq:noise_bound}
+    \PE^{1/p}[\|\xi_j\|^p]
+    \le
+    p^{\beta}\sigma^\star + 2L\PE^{1/p}[\|\Delta_j\|^p]\eqsp.
+\end{align}
+}
+Set
+\(\gprod{m}{n}=\prod_{j=m}^n(1-\mu\alpha_j)\). Using the bound \eqref{eq:noise_bound} together with the strong monotonicity condition \eqref{eq:strong_monotonicity}, we obtain the main recursive bound on the squared error
+\begin{align}
+\label{eq:recursion_ineq_squared}
+    \|\Delta_{t+1}\|^2
+    \le
+        \frac{ \alpha_{t+1}\|\Delta_0\|^2}{\alpha_0}
+    -
+    2\sum_{j=0}^t
+    \alpha_j\gprod{j+1}{t}
+    \bigl\langle \Delta_j,\xi_j\bigr\rangle + {2\sum_{j=0}^t\alpha_j^2\gprod{j+1}{t} \|F(\theta^\star, z_j)\|^2}\eqsp,
+\end{align}
+{which holds provided that \(\alpha_0\leq{\mu}/{L^2}\)}. Applying Burkholder's inequality %\cite[Theorem 8.6]{osekowski} 
+to \eqref{eq:recursion_ineq_squared}, we obtain the following bound for the quantities \(\moment{t}{p}:=\PE^{2/p}\|\Delta_t\|^{2p}\):
+\begin{align}
+\label{eq:rec}
+\textstyle
+    \moment{t+1}{p}
+    \le
+    C_0(\alpha_{t+1}/\alpha_0)^2
+    +
+{p^{4\beta}}C_1\alpha_{t+1}^2
+    +
+    p^2C_2
+    \sum_{j=0}^{t}
+    \alpha_j^2\gprod{j+1}{t}^2
+    \bigl({p^{2\beta}}\sqrt{\moment{j}{p}}+\moment{j}{p}\bigr),
+\end{align}
+where $C_0 \asymp \|\Delta_0\|^4\eqsp,\,
+     C_1 \asymp { {\sigma_\star^4 }/{\mu^2}\eqsp,}\,
+    C_2 \asymp {\sigma_\star^2 + L^2}$.
+\begin{theorem}
+\label{thm:moments}
+For any \(t\ge0\) and \(p \ge 1\), the following bound holds:
+\[
+    \PE^{1/p}\|\Delta_t\|^{p} \le \Cmoment^{(1)} p^{{1+\beta}} \sqrt{\alpha_t}\eqsp,
+\]
+where \(\Cmoment^{(1)}\) is a constant depending on the problem parameters and independent of \(p\) and \(t\).
+\end{theorem}
+
+The proof of Theorem \ref{thm:moments} proceeds by induction. The induction base is ensured by a suitable choice of the constant {\(\Cmoment^{(1)}\)}; for the induction step, it is essential to choose a sufficiently small initial step size \(\alpha_0=\alpha_0(p)\).
+
+A natural generalization of independent noise is a Markovian sequence of observations. In this case, \(\{Z_t\}_{t\ge 0}\) is a Markov chain with invariant distribution \(\pi\), and the mean operator is defined by \(\bar F(\theta)=\PE_{Z\sim\pi}F(\theta,Z)\).
+The following generalization of Theorem \ref{thm:moments} holds for Markovian observations.
+\begin{theorem}
+\label{thm:moments_markov}
+Assume that the observations \(Z_t\) form a uniformly geometrically ergodic Markov chain with mixing time \(\taumix\in\nset\). Then, for any \(t\ge0\) and \(p \ge 1\), the following bound holds:
+\[
+    \PE^{1/p}\|\Delta_t\|^{p} \le \Cmoment^{(2)}p^{{1+\beta}}\taumix\sqrt{\alpha_t}\eqsp,
+\]
+where \(\Cmoment^{(2)}\) is a constant depending on the problem parameters and independent of \(p\) and \(t\).
+\end{theorem}
+
+
+
+\begin{thebibliography}{9}
+\bibitem{robbins1951stochastic}
+H. Robbins and S. Monro.
+A stochastic approximation method.
+\textit{The Annals of Mathematical Statistics}, 22(3):400--407, 1951.
+\bibitem{Harvey2019}
+N. J. A. Harvey, C. Liaw, Y. Plan, and S. Randhawa.
+Tight analyses for non-smooth stochastic gradient descent.
+\textit{Proceedings of Machine Learning Research}, 99:1579--1613, 2019.
+Proceedings of the Thirty-Second Conference on Learning Theory.
+\bibitem{Juditsky2009}
+A. Juditsky, A. Nemirovski, G. Lan, and A. Shapiro.
+Robust stochastic approximation approach to stochastic programming.
+\textit{SIAM Journal on Optimization}, 19(4):1574--1609, 2009.
+\bibitem{Sheshukova2026}
+M. Sheshukova, S. Samsonov, D. Belomestny, E. Moulines,
+Q.-M. Shao, Z.-S. Zhang, and A. Naumov.
+Gaussian approximation and multiplier bootstrap for stochastic gradient descent.
+\textit{International Conference on Artificial Intelligence and Statistics}, 2026.
+
+\bibitem{Benveniste1990}
+A. Benveniste, M. M\'etivier, and P. Priouret.
+\textit{Adaptive Algorithms and Stochastic Approximations}.
+Stochastic Modelling and Applied Probability.
+Springer, Berlin, Heidelberg, 1990.
+
+\bibitem{rakhlin2012}
+A. Rakhlin, O. Shamir, and K. Sridharan.
+Making gradient descent optimal for strongly convex stochastic optimization.
+In \textit{Proceedings of the 29th International Conference on Machine Learning}, pages 1571--1578.
+
+\bibitem{Zhang2026}
+D. Zhang, Z. Lou, and W. B. Wu.
+Sharp concentration analysis of online stochastic approximation algorithms.
+\textit{IEEE Transactions on Information Theory}, 2026.
+\end{thebibliography}
+
+
+{\bf A.\,A.\,Naumov}
+
+HSE University, Moscow, Russia {\it E-mail}: anaumov@hse.ru
+
+%Математический институт им. В. А. Стеклова
+
+%Российской академии наук
+
+{\bf A.\,S.\,Rubtsov}
+
+HSE University, Moscow, Russia {\it E-mail}: asrubtsov@hse.ru
+
+{\bf S.\,V.\,Samsonov}
+
+HSE University, Moscow, Russia {\it E-mail}: svsamsonov@hse.ru
+
+
+{\bf V.\,V.\,Ulyanov}
+
+HSE University, Moscow, Russia {\it E-mail}: vulyanov@hse.ru
+
+%Московский государственный университет
+
+%им. М. В. Ломоносова
+
+{\bf  M.\,E.\,Sheshukova}
+
+HSE University, Moscow, Russia {\it E-mail}: msheshukova@hse.ru
+
+\end{document}
+
+

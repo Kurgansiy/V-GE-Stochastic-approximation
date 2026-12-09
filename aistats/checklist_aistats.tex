@@ -1,0 +1,52 @@
+% % %%% BEGIN INSTRUCTIONS %%%
+% The checklist follows the references. For each question, choose your answer from the three possible options: Yes, No, Not Applicable.  You are encouraged to include a justification to your answer, either by referencing the appropriate section of your paper or providing a brief inline description (1-2 sentences). 
+% Please do not modify the questions.  Note that the Checklist section does not count towards the page limit. Not including the checklist in the first submission won't result in desk rejection, although in such case we will ask you to upload it during the author response period and include it in camera ready (if accepted).
+
+% \textbf{In your paper, please delete this instructions block and only keep the Checklist section heading above along with the questions/answers below.}
+% % %%% END INSTRUCTIONS %%%
+
+
+\begin{enumerate}
+
+  \item For all models and algorithms presented, check if you include:
+  \begin{enumerate}
+    \item A clear description of the mathematical setting, assumptions, algorithm, and/or model. Answer: Yes. 
+    All main results of this submission are supported with rigorous assumptions and proofs. Assumptions are presented in \Cref{sec:bootstrap} and \Cref{sec:gaus_approximation}, as well as the statements of the main theorems. Proofs are provided in Appendix.
+    
+    \item An analysis of the properties and complexity (time, space, sample size) of any algorithm. Answer: Yes. The paper is devoted to the analysis of SGD algorithm and rates of normal approximation for the SGD algorithm. All theoretical results are mathematically justified. At the same time, the paper does not provide a new algorithm.
+    
+    \item (Optional) Anonymized source code, with specification of all dependencies, including external libraries. Answer: Yes. Code to reproduce experiments will be presented at the anonymous github.
+  \end{enumerate}
+
+  \item For any theoretical claim, check if you include:
+  \begin{enumerate}
+    \item Statements of the full set of assumptions of all theoretical results. Answer: Yes. All theoretical results are stated with explicit pointers to the underlying assumptions (see \Cref{sec:bootstrap} and \Cref{sec:gaus_approximation})
+    \item Complete proofs of all theoretical results. Answer: Yes. Detailed proof of each theorem stated in the main text is provided in the appendix with clear references to the relevant sections. 
+    \item Clear explanations of any assumptions. Answer: Yes. A detailed discussion of each of the assumptions is provided in \Cref{sec:bootstrap}.   
+  \end{enumerate}
+
+  \item For all figures and tables that present empirical results, check if you include:
+  \begin{enumerate}
+    \item The code, data, and instructions needed to reproduce the main experimental results (either in the supplemental material or as a URL). Answer: Yes. All code is open source, link to an anonymous GitHub repository is included. 
+    \item All the training details (e.g., data splits, hyperparameters, how they were chosen). Answer: Yes. Numerical results are stated with a complete description of the environments that are used, as well as the precise sets of hyperparameters that we used. The code (in Python) is provided as supplementary with the paper, making it easy for one to reproduce our numerical experiments.
+    \item A clear definition of the specific measure or statistics and error bars (e.g., with respect to the random seed after running experiments multiple times).  Answer: Yes.
+    \item A description of the computing infrastructure used. (e.g., type of GPUs, internal cluster, or cloud provider). Answer: Yes. All necessary information to reproduce experiments is provided in  Appendix.
+  \end{enumerate}
+
+  \item If you are using existing assets (e.g., code, data, models) or curating/releasing new assets, check if you include:
+  \begin{enumerate}
+    \item Citations of the creator If your work uses existing assets. Answer: Not applicable. 
+    \item The license information of the assets, if applicable. Answer: Not applicable.
+    \item New assets either in the supplemental material or as a URL, if applicable. Answer: Not applicable.
+    \item Information about consent from data providers/curators. Answer: Not Applicable.
+    \item Discussion of sensible content if applicable, e.g., personally identifiable information or offensive content. Answer: Not applicable.
+  \end{enumerate}
+
+  \item If you used crowdsourcing or conducted research with human subjects, check if you include:
+  \begin{enumerate}
+    \item The full text of instructions given to participants and screenshots. Answer: Not applicable.
+    \item Descriptions of potential participant risks, with links to Institutional Review Board (IRB) approvals if applicable. Answer: Not applicable.
+    \item The estimated hourly wage paid to participants and the total amount spent on participant compensation. Answer: Not applicable.
+  \end{enumerate}
+
+\end{enumerate}

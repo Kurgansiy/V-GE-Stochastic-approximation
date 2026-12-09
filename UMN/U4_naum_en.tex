@@ -1,0 +1,227 @@
+% , á®®¡é¥­¨¥ , Vol:81, Issue:4, Pages:161-162
+%¨à®­®¢  ..
+\documentclass{article}
+\usepackage[T2C]{fontenc}
+\usepackage[cp866]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage[tbtags]{amsmath}
+\usepackage{amsfonts,amssymb,mathrsfs,amscd,comment}
+%-------------------------------------------------
+\usepackage[umnshort]{sks2e}
+%\usepackage{showlabels}
+\overfullrule10pt
+\usepackage{slashed,dsfont}
+\usepackage{bbm}
+\usepackage{graphicx,stmaryrd}
+
+%\input draft
+
+%\Length=98
+
+%---------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{¥®à¥¬ }
+
+\allowdisplaybreaks
+\def\thetheorem{\arabic{theorem}}
+%---------------------------------------------
+
+\begin{document}
+
+% English prose; the original preamble and journal style are retained.
+\makeatletter
+\def\theorem{\th@plain\@thm{theorem}{Theorem}}
+\makeatother
+
+\First
+
+\title{Moment bounds for stochastic approximation}
+
+\author{A.\,A.~Naumov}
+\address{National Research University\\
+Higher School of Economics}
+\email{anaumov@hse.ru}
+
+\author{A.\,S.~Rubtsov}
+\address{National Research University\\
+Higher School of Economics}
+\email{asrubtsov@hse.ru}
+
+\author{S.\,V.~Samsonov}
+\address{National Research University\\
+Higher School of Economics}
+\email{svsamsonov@hse.ru}
+
+\author{V.\,V.~Ulyanov}
+\address{National Research University\\
+Higher School of Economics;\\
+Lomonosov Moscow State University}
+\email{vulyanov@hse.ru}
+
+\author{M.\,E.~Sheshukova}
+\address{National Research University\\
+Higher School of Economics}
+\email{msheshukova@hse.ru}
+
+\presentedby{A.\,A.~Shkalikov}
+\date{14.07.2026}
+\doi{10.4213/rm10337}
+
+\maketitle
+\footnotetext[0]{The work was supported by the grant for research centers in the field of AI provided by the Ministry of Economic Development of the Russian Federation in accordance with the agreement 000000C313925P4E0002 and the agreement with HSE University ü 139-15-2025-009.}
+\footnotetext[0]{2020 Mathematics Subject Classification. Primary 62L20; Secondary 60E15, 60J05.}
+
+\begin{fulltext}
+\selectlanguage{english}
+
+%------------------------------------------------------------
+
+
+
+Consider the problem of finding $\theta^\star\in\mathbb{R}^d$ such that
+$\overline F(\theta^\star)=0$, where the unknown operator
+$\overline F\colon\mathbb{R}^d\to\mathbb{R}^d$ is given by
+$\overline F(\theta)=\mathsf{E}[F(\theta,Z)]$ and $Z$ is a random variable
+taking values in a space $\mathsf{Z}$. In~\cite{1}, a recursive procedure
+was proposed for finding~$\theta^\star$:
+\begin{equation}
+\label{eq1}
+\theta_{t+1}=\theta_t-\alpha_t F(\theta_t,Z_t),\qquad
+\theta_0\in\mathbb{R}^d,
+\end{equation}
+where $\{Z_t\}_{t\geqslant 0}$ is a sequence of independent copies of~$Z$. In applications,
+however, one typically needs to consider~\eqref{eq1} with dependent~$Z_t$
+forming a Markov chain~\cite{2}. The rate of convergence of~$\theta_t$
+to~$\theta^\star$ has been studied extensively (see~\cite{3},~\cite{4}).
+However, the cited papers rely on assumptions equivalent either to uniform
+boundedness of the iterates~$\theta_t$ or to a bound on the noise
+$\xi_t=F(\theta_t,Z_t)-\overline F(\theta_t)$ that is uniform in~$\theta_t$.
+In this paper, we obtain moment bounds for
+$\Delta_t=\theta_t-\theta^{\star}$ in a broader class of problems
+without assuming that~$\xi_t$ is bounded, and show that the bound also holds
+when $\{Z_t\}_{t\geqslant 0}$ forms a Markov chain.
+
+We begin by outlining the proof when $\{Z_t\}_{t\geqslant0}$ is a sequence of independent random variables.
+Suppose that $F(\,\cdot\,,z)$ is Lipschitz continuous in the Euclidean norm
+for every $z\in\mathsf{Z}$, with constant~$L$. Assume also
+that~$\overline F$ satisfies the strong monotonicity condition
+at~$\theta^\star$ with constant $\mu > 0$: $\langle \overline F(\theta)-
+\overline F(\theta^\star),\theta-\theta^\star\rangle\geqslant
+\mu\|\theta-\theta^\star\|^2$ for all $\theta\in\mathbb{R}^d$.
+Let $\alpha_t={c_0}/{(t+k_0)^\omega}$, where $\omega\in(1/2,1)$, $c_0>0$,
+and $k_0>0$ is sufficiently large. Finally, assume that there exist constants
+$\beta \geqslant 0$ and $\sigma_\star>0$ such that
+$(\mathsf{E}[\|F(\theta^\star,Z)\|^p])^{1/p} \leqslant p^{\beta}\sigma_\star$
+for every $p \geqslant 1$.
+
+The recursion~\eqref{eq1} can be written as $\Delta_{t+1}=
+\Delta_t-\alpha_t \overline F(\theta_t)-\alpha_t\xi_t$, where
+$\{\xi_j\}_{j=0}^{t}$ is a martingale difference sequence. Let
+$\operatorname{g}_{m:n}=\displaystyle\prod_{j=m}^n(1-\mu\alpha_j)$.
+Using the strong monotonicity condition and Burkholder's inequality,
+we obtain the following bound for
+$\operatorname{M}_{t}^{p}:=(\mathsf{E}[\|\Delta_t\|^{2p}])^{2/p}$:
+\begin{align}
+\label{eq2}
+\operatorname{M}_{t+1}^{p}\leqslant
+C_0\biggl(\frac{\alpha_{t+1}}{\alpha_0}\biggr)^2+
+{p^{4\beta}}C_1\alpha_{t+1}^2+p^2C_2\sum_{j=0}^{t}
+\alpha_j^2\operatorname{g}_{j+1:t}^2\Bigl({p^{2\beta}}
+\sqrt{\operatorname{M}_{j}^{p}}+\operatorname{M}_{j}^{p}\Bigr),
+\end{align}
+where $C_0 \asymp \|\Delta_0\|^4$, $C_1 \asymp \sigma_\star^4/\mu^2$,
+and $C_2 \asymp \sigma_\star^2+L^2$. The following theorem is proved
+by induction, with the induction step based on inequality~\eqref{eq2}.
+
+\begin{theorem}
+\label{th1}
+For all $t\geqslant0$ and $p \geqslant 1$, we have
+$$
+(\mathsf{E}[\|\Delta_t\|^{p}])^{1/p}\leqslant
+\overline{\operatorname{C}}_1 p^{{1+\beta}} \sqrt{\alpha_t}\,,
+$$
+where $\overline{\operatorname{C}}_1$ is a constant
+that depends on the problem parameters but is independent of~$p$ and~$t$.
+\end{theorem}
+
+Theorem~\ref{th1} extends to the case where $\{Z_t\}_{t\geqslant 0}$
+is a Markov chain with invariant distribution~$\pi$.
+In this case,~$\overline F$ is defined by
+$\overline F(\theta)=\mathsf{E}_{Z\sim\pi}[F(\theta,Z)]$. The main difficulty
+is that~$\xi_t$ is no longer a martingale difference.
+To address this difficulty, we use the decomposition
+$\xi_t=\xi_t^{(0)}+\xi_t^{(1)}$, based on the Poisson equation
+for Markov chains. The following theorem holds.
+
+
+\begin{theorem}
+\label{th2}
+Suppose that $\{Z_t\}_{t \geqslant 0}$ forms a uniformly geometrically ergodic
+Markov chain with mixing time~$t_{\rm mix}$. Then, for all
+$t\geqslant0$ and $p \geqslant 1$, we have
+$$
+(\mathsf{E}[\|\Delta_t\|^{p}])^{1/p} \leqslant
+\overline{\operatorname{C}}_2 p^{{1+\beta}}t_{\rm mix}\sqrt{\alpha_t}\,,
+$$
+where $\overline{\operatorname{C}}_2$ is a constant
+that depends on the problem parameters but is independent of~$p$ and~$t$.
+\end{theorem}
+
+
+\end{fulltext}
+
+\begin{thebibliography}{9}
+
+\Bibitem{1}
+\Hrefs{https://doi.org/10.1214/aoms/1177729586}
+\by H.~Robbins, S.~Monro
+%\paper A~stochastic approximation method
+\jour Ann. Math. Statist.
+\vol 22
+\issue 3
+\pages 400--407
+\yr 1951
+\crossref{https://doi.org/10.1214/aoms/1177729586}
+\mathscinet{https://mathscinet.ams.org/mathscinet-getitem?mr=0042668}
+\zmath{https://zbmath.org/?q=an:0054.05901}
+
+\Bibitem{2}
+\Hrefs{https://zbmath.org/?q=an:1181.62119}
+\by V.\,S.~Borkar
+\book Stochastic approximation. A~dynamical systems viewpoint
+\publ Cambridge Univ. Press
+\publaddr Cambridge
+\publl Hindustan Book Agency
+\publaddrr New Delhi
+\yr 2008
+\totalpages x+164
+\mathscinet{https://mathscinet.ams.org/mathscinet-getitem?mr=2442439}
+\zmath{https://zbmath.org/?q=an:1181.62119}
+
+\Bibitem{3}
+\Hrefs{https://doi.org/10.1137/070704277}
+\by  A.~Nemirovski, A.~Juditsky, G.~Lan, A.~Shapiro
+%\paper  Robust stochastic approximation approach to stochastic programming
+\jour SIAM J.~Optim.
+\vol 19
+\issue 4
+\pages 1574--1609
+\yr 2009
+\crossref{https://doi.org/10.1137/070704277}
+\mathscinet{https://mathscinet.ams.org/mathscinet-getitem?mr=2486041}
+\zmath{https://zbmath.org/?q=an:1189.90109}
+
+\Bibitem{4}
+\by A.~Rakhlin, O.~Shamir, K.~Sridharan
+%\paper Making gradient descent optimal for strongly convex stochastic optimization
+\inbook ICML'\,12: Proceedings of the 29th international conference on machine learning
+\yr 2012
+\publ Omnipress
+\publaddr Madison, WI
+\pages 1571--1578
+\elink\href{https://dl.acm.org/doi/10.5555/3042573.3042774}{https://dl.acm.org/doi/10.5555/3042573.3042774}
+
+
+\end{thebibliography}
+\end{document}
+ 

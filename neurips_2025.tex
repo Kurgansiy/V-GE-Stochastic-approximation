@@ -1,0 +1,520 @@
+\documentclass{article}
+
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2025
+
+
+% ready for submission
+%\usepackage{neurips_2025}
+
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+\usepackage[preprint]{neurips_2025}
+
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2025}
+
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2025}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+
+\input{header_colt.tex}
+\input{def.tex}
+\title{Gaussian Approximation and Multiplier Bootstrap for Stochastic Gradient Descent}
+
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+
+\author{%
+Marina Sheshukova$^{1}$ \quad Sergey Samsonov$^1$ \quad Denis Belomestny$^{2,1}$ \quad \'Eric Moulines$^{3,4}$ \\
+\textbf{Qi-Man Shao}$^5$ \quad \textbf{Zhuo-Song Zhang}$^5$ \quad \textbf{Alexey Naumov}$^{1,6}$ \\
+$^1$HSE University \quad
+$^2$Duisburg-Essen University \quad
+$^3$CMAP, CNRS, \'Ecole Polytechnique \\
+$^4$Mohamed Bin Zayed University of AI \quad
+$^5$Southern University of Science and Technology \\
+$^6$Steklov Mathematical Institute of Russian Academy of Sciences \\
+\texttt{\{msheshukova, svsamsonov, anaumov\}@hse.ru} \quad 
+\texttt{denis.belomestny@uni-due.de} \quad  \\
+\texttt{eric.moulines@polytechnique.edu} \quad 
+\texttt{\{shaoqm,zhangzs3\}@sustech.edu.cn}
+}
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In this paper, we establish the non-asymptotic validity of the multiplier bootstrap procedure for constructing the confidence sets using the Stochastic Gradient Descent (SGD) algorithm. Under appropriate regularity conditions, our approach avoids the need to approximate the limiting covariance of Polyak-Ruppert SGD iterates, which allows us to derive approximation rates in convex distance of order up to $1/\sqrt{n}$. Notably, this rate can be faster than the one that can be proven in the Polyak-Juditsky central limit theorem. To our knowledge, this provides the first fully non-asymptotic bound on the accuracy of bootstrap approximations in SGD algorithms. Our analysis builds on the Gaussian approximation results for nonlinear statistics of independent random variables.
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+\input{introduction.tex}
+
+
+\section{Main results}
+\label{sec:bootstrap}
+This section establishes the nonasymptotic validity of the multiplier bootstrap method proposed in \cite{JMLR:v19:17-370}. We focus on smooth and strongly convex minimization problems, following the framework established in \cite{moulines2011non}, \cite{pmlr-v99-anastasiou19a} and \cite{shao2022berry}. The underlying procedure is based on perturbing the trajectory \eqref{eq:sgd_recursion_main}. Let 
+\(\mathcal{W}^{n-1} = \{w_{\ell}\}_{1 \leq \ell \leq n-1}\)
+be  i.i.d.\ random variables with distribution $\PP_w$, each with mean \(\PE[w_1] = 1\) and variance \(\var[w_1] = 1\). Assume that \(\mathcal{W}^{n-1}\) is independent of
+\(\Xi^{n-1} = \{\xi_{\ell}\}_{1 \leq \ell \leq n-1}\). We then use \(\mathcal{W}^{n-1}\) to construct randomly perturbed trajectories of the SGD dynamics \eqref{eq:sgd_recursion_main}:
+\begin{equation}
+\label{eq:sgd_bootstrap}
+\begin{split}
+\theta_{k}^{\boot} 
+&= \theta_{k-1}^{\boot} - \alpha_{k} w_k F(\theta_{k-1}^\boot,\xi_{k}) \eqsp,~~ k \geq 1 \eqsp, ~~ \theta_{0}^{\boot} = \theta_{0} \in \rset^{d} \eqsp, \\
+\prtheta_{n}^{\boot} 
+&=  n^{-1} \sum_{k=0}^{n-1} \theta_k^{\boot} \eqsp, ~~n \geq 1 \eqsp.
+\end{split}
+\end{equation}
+Note that, when generating different weights $w_{k}$, we can draw samples from the conditional distribution of $\bar{\theta}_{n}^\boot$ given the data $\Xi^{n-1}$. We further denote
+\begin{align}
+\label{def: PPb}
+\PPb = \PP(\cdot \mid \Xi^{n-1})\eqsp, \quad \PEb = \PE(\cdot \mid \Xi^{n-1})\eqsp. 
+\end{align}
+The core principle behind the bootstrap procedure \eqref{eq:sgd_bootstrap} is that the "bootstrap world" probabilities $\PPb\big(\sqrt{n} (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B\big)$ are close to $\PP\big(\sqrt{n} (\bar{\theta}_n - \thetas) \in B\big)$ for $B \in \Conv(\rset^{d})$. Formally, we say that the procedure \eqref{eq:sgd_bootstrap} is asymptotically valid if 
+\begin{equation}
+\label{eq:boot_validity_supremum}
+\sup_{B \in \Conv(\rset^{d})} \Big| \PPb\big(\sqrt{n} (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B \big) - \PP\big(\sqrt{n} (\bar{\theta}_n - \thetas) \in B\big) \Big|
+\end{equation}
+converges to $0$ in $\PP$-probability as $n \to \infty$. This result was obtained in \cite{JMLR:v19:17-370} under assumptions close to the original paper \cite{polyak1992acceleration}.
+While an analytical expression for \(\PPb(\sqrt{n} (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B)\) is unavailable, it can be approximated via Monte Carlo simulations by generating \(M\) perturbed trajectories according to \eqref{eq:sgd_bootstrap}. Standard arguments (see, e.g., \cite[Section~5.1]{shao2003mathematical}) suggest that the accuracy of this Monte Carlo approximation scales as \(\mathcal{O}(M^{-1/2})\) when generating $M$ parallel perturbed trajectories in \eqref{eq:sgd_bootstrap}.
+\par 
+\paragraph{Assumptions.} We impose the following regularity conditions on the objective function $f$:
+\begin{assum}
+\label{ass:L-smooth}
+The function $f$ is two times continuously differentiable and $L_{1}$-smooth on $\rset^{d}$, i.e., there is a constant $L_{1} > 0$, such that for any $\theta,\theta' \in \rset^{d}$,
+\begin{equation}
+\label{eq:L-smooth}
+\norm{\nabla f(\theta) - \nabla f(\theta')} \leq L_{1} \norm{\theta - \theta'}\eqsp.
+\end{equation}
+Moreover, we assume that $f$ is $\mu$-strongly convex on $\rset^{d}$, that is, there exists a constant $\mu > 0$, such that for any $\theta,\theta' \in \rset^{d}$, it holds that
+\begin{equation}
+\label{eq:strong_convex}
+(\mu/2) \norm{\theta-\theta'}^2 \leq f(\theta) - f(\theta') - \langle \nabla f(\theta'), \theta - \theta' \rangle \eqsp.
+\end{equation}
+\end{assum}
+\Cref{ass:L-smooth} implies  the following two-sided bound on the Hessian of $f$:
+\[
+\textstyle 
+\mu \Id_d \preceq \nabla^2 f(\theta) \preceq L_1 \Id_d
+\]
+for all $\theta \in \rset^{d}$. We now state the assumptions on $F(\theta, \xi)$. Namely, we rewrite $F(\theta, \xi)$ as  
+\begin{equation}
+\label{eq: gradF decompositon}
+\textstyle 
+F(\theta_{k-1}, \xi_k) = \nabla f(\theta_{k-1}) + \zeta_k\eqsp,\quad \text{ where } \zeta_k := \zeta(\theta_{k-1}, \xi_k)\eqsp,
+\end{equation}
+that is, $\{ \zeta_k\}_{k \in \nset}$ is a sequence of $d$-dimensional random vectors, which distribution can depend upon $\theta_{k-1}$. Then the SGD recursion \eqref{eq:sgd_bootstrap} takes form  
+\begin{equation}
+\label{eq:sgd_recursion_main_new}
+\textstyle
+\theta_{k} = \theta_{k-1} - \alpha_{k} (\nabla f(\theta_{k-1}) + \zeta_k) \eqsp, \quad \theta_0 \in \rset^{d}\eqsp.
+\end{equation}  
+We impose the following assumption on the noise sequence $\zeta_k$:
+\begin{assum}
+\label{ass:bound_noise}
+For each $ k \geq 1$, $\zeta_k$ admits the decomposition $\zeta_k = \eta(\xi_k) + g(\theta_{k-1}, \xi_k)$, where
+\begin{enumerate}[(i),noitemsep,nolistsep]
+    \item  $\{\xi_k\}_{k=1}^{n-1}$ is a sequence of i.i.d. random variables on $(\Zset,\Zsigma)$ with distribution $\PP_{\xi}$, $\eta: \Zset \rightarrow \rset^d$ is a function such that $\PE[\eta(\xi_1)]= 0$ and $\PE[\eta(\xi_1)\eta(\xi_1)^\top]= \Sigma_{\xi}$. Moreover, $\lambda_{\min}(\Sigma_{\xi}) > 0$.
+    \item The function $g: \rset^d \times \Zset \rightarrow \rset^d$ satisfies $\PE[g(\theta,\xi_1)]=0$ for any $\theta \in \rset^{d}$. Moreover, there exists  $L_2 > 0$ such that for any $\theta, \theta' \in \rset^{d}$, it holds that 
+    \begin{equation}
+        \label{eq: g_bound_norm}
+        \textstyle 
+        \norm{g(\theta, \xi)-g(\theta', \xi)}\leq L_2\norm{\theta - \theta'} \quad \text{and} \quad g(\thetas, z) = 0\eqsp \text{ for all } z \in \Zset\eqsp. 
+    \end{equation}
+    \item  There exist $C_{1,\xi}, C_{2,\xi} > 0$ such that $\PP_{\xi}$-almost surely 
+    \[
+    \textstyle 
+    \norm{\eta(\xi)} \leq C_{1,\xi} \text{ and } \sup_{\theta} \norm{g(\theta, \xi)}\leq  C_{2,\xi}\eqsp. 
+    \]
+\end{enumerate}
+\end{assum}
+As an example of a sequence $\zeta_k$ satisfying conditions (i) and (ii) from \Cref{ass:bound_noise}, consider the case when the stochastic estimates $F(\theta, \xi)$ satisfies:
+\begin{enumerate}[noitemsep, nolistsep]
+    \item $\PE[F(\theta, \xi)] = \nabla f(\theta)$ for all $\theta \in \rset^{d}$;
+    \item $\norm{F(\theta, \xi) - F(\theta', \xi)} \leq L \norm{\theta - \theta'}$ for all $\xi \in \Zset$, and $\sup_{\theta}|F(\theta, \xi) - F(\thetas, \xi)| \leq c_{\xi}$ for some $c_{\xi} > 0$.
+\end{enumerate}
+In this case, (i) and (ii) from \Cref{ass:bound_noise} holds with $\eta(\xi) = F(\thetas, \xi)$ and $g(\theta, \xi) = F(\theta, \xi) - F(\thetas, \xi) - \nabla f (\theta)$. Additionally, note that the identity \eqref{eq: g_bound_norm} can be relaxed when one considers only last iterate bounds, such as $\PE[\norm{\theta_k - \thetas}^2]$, see \cite{moulines2011non}. Item (ii) from \Cref{ass:bound_noise} is often imposed when considering averaged iterates, see \cite[Assumption H2']{moulines2011non}, and   \cite{durmus2020biassgd,shao2022berry}.
+
+The assumption (iii) from \Cref{ass:bound_noise} is crucial to prove high-order moment bounds
+\begin{equation}
+\label{eq:hpd_bound_preliminary}
+\textstyle 
+\PE^{1/p}[\norm{\theta_k - \thetas}^{p}] \text{ and } \PE^{1/p}[\norm{\theta_k^{\boot} - \thetas}^{p}]\eqsp,
+\end{equation}
+see \Cref{lem: high_prob_last_iter} in Appendix. In our proof, we closely follow the argument presented in \cite[Theorem 4.1]{harvey2019tight}, which requires that the noise variables $\zeta_k$ are almost sure bounded. This setting can be generalized to the case where $\zeta_k$ is sub-Gaussian conditioned on $\F_{k-1}$ with variance proxy which is uniformly bounded by a constant factor, that is, there is a constant $M$, such that $\PE[\exp\{\norm{F(\theta,\xi_1)}^2/M^2\}] \leq 2$ for any $\theta \in \rset^{d}$. This assumption is widely considered in the literature; see \cite{nemirovski2009robust,hazan2014beyond}, and the remarks in \cite{harvey2019tight}. However, when $\zeta_k = g(\theta_{k-1},\xi_k) + \eta(\xi_k)$ and $g$ is only Lipschitz w.r.t. $\theta$, its moments naturally scale with $\norm{\theta_{k-1} - \thetas}$, thus the sub-Gaussian bound with $M$ not depending upon $\theta$ is unlikely to hold. Other authors who considered bounds of type \eqref{eq:hpd_bound_preliminary}, e.g. \cite{rakhlin2012making}, made stronger assumption that $\sup_{\theta \in \rset^{d}}\norm{F(\theta,\xi)}$ is a.s. bounded. Another popular direction is to consider updates which involve gradient clipping; see e.g. \cite{sadiev2023high}. We leave further studies of clipped gradient schemes for future work. We further impose condition on the Hessian matrix $\nabla^2f(\theta)$ at $\thetas$:
+\begin{assum}
+\label{ass:hessian_Lipschitz_ball}
+There exist  $L_3, \beta > 0$ such that for all $\theta$ with $\norm{\theta-\thetas} \leq \beta$, it holds 
+\begin{equation}
+\textstyle 
+\norm{\nabla^2f(\theta) -\nabla^2f(\thetas)}\leq L_3\norm{\theta-\thetas}\eqsp.
+\end{equation}
+\end{assum} 
+\Cref{ass:hessian_Lipschitz_ball} ensures that the Hessian of \(f\) is Lipschitz continuous in a neighborhood of \(\theta^*\). 
+Similar assumptions have been previously considered in \cite{shao2022berry} and \cite{pmlr-v99-anastasiou19a}, as well as in other works on first-order optimization methods, see, e.g. \cite{li2022root}. Several studies on the non-asymptotic analysis of SGD impose stronger smoothness assumptions, such as bounded derivatives of \(f\) up to order four, see \cite{durmus2020biassgd}. We also impose an assumption on the bootstrap weights $W_i$ used in the algorithm:
+\begin{assum}
+\label{ass:bound_bootstap_weights}
+There exist constants $0 < W_{\min} < W_{\max} < +\infty$, such that $W_{\min}\leq w_1 \leq  W_{\max}$ a.s.
+\end{assum}
+The original paper \cite{JMLR:v19:17-370} also considered positive bootstrap weights $w_i$. We have to impose boundedness of $w_i$ due to our high-probability bound from \Cref{lem: high_prob_last_iter}. A particular example of a distribution satisfying \Cref{ass:bound_bootstap_weights} and the constraints $\PE[w_1] = 1$, $\PVar[][w_1] = 1$ is provided in \Cref{sec:example_distribution}. We also consider the following bound for step sizes $\alpha_k$ and sample size $n$:
+\begin{assum}
+\label{ass:step_size_new_boot} Let $\alpha_k = c_0 \{k_0 +k\}^{-\gamma}$, where $\gamma \in (1/2, 1)$, and $c_0$, $k_0$ satisfy 
+\[
+\textstyle 
+3c_0 W_{\max}^2 (L_1^2+L_2^2) \leq 1\eqsp, \quad k_0 \geq\max((\frac{2\gamma}{\mu c_0 W_{\min}})^{1/(1-\gamma)},(\frac{1}{\mu W_{\min}})^{1/\gamma})\eqsp.
+\] 
+\end{assum} 
+\begin{assum}
+\label{ass:n_lower_bound}
+Number of observations $n$  is large enough. Precise expressions for $n$ are given in \Cref{sec: bootstrap validity section} (see \Cref{ass:n_lower_bound_full}).
+\end{assum}
+The particular bound on $k_0$ in \Cref{ass:step_size_new_boot} appears due to the high-order moment bounds (see \Cref{lem: high_prob_last_iter} in appendix). We discuss the bound on the number of observations imposed in \Cref{ass:n_lower_bound} later in the proof of \Cref{th:bootstrap_validity}.
+
+\subsection{Non-asymptotic multiplier bootstrap validity}
+
+\begin{theorem}
+\label{th:bootstrap_validity}
+Assume \Cref{ass:L-smooth} - \Cref{ass:n_lower_bound}. Then with $\PP$ - probability at least $1 - 2/n$, it holds
+\begin{equation}
+\label{eq:gaussian_approximation_bootstrap}
+\sup_{B \in \Conv(\rset^{d})} |\PPb(\sqrt n (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B ) - \PP(\sqrt n (\bar{\theta}_n - \thetas) \in B)| \le   \frac{\ConstC_1 \sqrt{\log n}}{n^{1/2}} + \frac{\ConstC_2 \log n}{n^{\gamma - 1/2} } +  \frac{\ConstC_3 (\log n)^{3/2}}{n^{\gamma/2}} \eqsp,
+\end{equation}
+where $\ConstC_1, \ConstC_2$ and $\ConstC_3$ are given in \Cref{app:proof_th_main_1}, equation \eqref{eq: bootsrap constants def}. 
+\end{theorem}
+\begin{remark}
+The constants $C_1, C_2, C_3$ in \Cref{th:bootstrap_validity} depend on the problem dimension $d$ as well as on $\sigma_2$, $\sigma_4$, $C_{1, \xi}$, $C_{2,\xi}$ and $\|\theta_0 - \thetas \|$.
+To make the dependence on $d$ explicit, we assume the natural scaling $
+\sigma_2, \ \sigma_4, \ C_{1, \xi}, \ C_{2, \xi},\ \|\theta_0 - \theta^\ast\| \ \lesssim\ \sqrt{d}.
+$
+Under this assumption, \Cref{th:bound_kolmogorov_dist_pr_sigma_n} yields
+\begin{multline}
+ \sup_{B \in \Conv(\rset^{d})} |\PPb(\sqrt n (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B ) - \PP(\sqrt n (\bar{\theta}_n - \thetas) \in B)| \\ \lesssim   \frac{(d^2 + d^{3/2}\log(2d)) \sqrt{\log n}}{n^{1/2}} + \frac{d^{3/2} \log n}{n^{\gamma - 1/2} } +  \frac{d^{3/2} (\log n)^{3/2}}{n^{\gamma/2}} \eqsp.
+\end{multline}
+Here the notation $\lesssim$ means that the inequality holds up to constants that do not depend on $n$ or $d$.
+\end{remark}
+
+\begin{remark}
+\label{rem:step_size_remark}
+It is possible to prove the result of \Cref{th:bootstrap_validity} for the step size $\alpha_k = c_0/(k+k_0)$. The required Gaussian approximation result with the covariance matrix $\Sigma_n$ is proved in \cite{shao2022berry}, and we expect that the only difference with \Cref{th:bootstrap_validity} will occur in extra $\log{n}$ factors in the corresponding bound and slightly different conditions on $c_0$ and $k_0$ in \Cref{ass:step_size_new_boot}.
+\end{remark}
+
+\begin{proof}[Proof sketch of Theorem \ref{th:bootstrap_validity}]The proof of non-asymptotic bootstrap validity is based on the Gaussian approximation performed both in the "real" world and bootstrap world together with an appropriate Gaussian comparison inequality:
+
+\begin{tikzcd}[column sep = 110pt]
+\label{eq:diagram}
+    \text{Real world: \quad\quad} \sqrt n  (\bar{\theta}_{n} - \thetas) \arrow[<->]{r}{\text{Gaussian approximation, Th. \ref{th:bound_kolmogorov_dist_pr_sigma_n}}}  & \mathcal N(0,  \Sigma)  \arrow[<->]{d}{\text{Gaussian comparison} } 
+\\
+\text{Bootstrap world: } \sqrt n  (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \arrow[<->]{r}{\text{Gaussian approximation, Th. \ref{GAR bootstrap_main}}} & \mathcal N(0,   \Sigma^\boot )\eqsp. \\ 
+\end{tikzcd}
+
+Here $\Sigma$ and $\Sigma^\boot$ are some covariance matrices to be chosen later. In order to understand where the Gaussian approximation comes from, we consider the process of linearization of statistics $\sqrt n  (\bar{\theta}_{n} - \thetas)$ and $\sqrt n  (\bar{\theta}_{n}^\boot - \bar{\theta}_n)$. We provide details for $\sqrt n  (\bar{\theta}_{n} - \thetas)$, and give similar derivations for $\sqrt n  (\bar{\theta}_{n}^\boot - \bar{\theta}_n)$ in \Cref{GAR boot world sec}. Denote $G = \nabla^2f(\thetas)$. We expand $\sqrt{n}(\bar{\theta}_{n} - \thetas)$ into a weighted sum of independent random vectors, along with the remaining terms of smaller order. By the Newton-Leibniz formula, we obtain
+\begin{align}
+\label{eq:H_theta_def}
+\textstyle
+\nabla f(\theta) = G(\theta-\thetas) + H(\theta), 
+\end{align}
+where $H(\theta) = \int_{0}^1 (\nabla^2f(\thetas + t(\theta-\thetas)) - G)(\theta-\thetas)\, \rmd t$.
+Note that $H(\theta)$ is of the order $\|\theta - \thetas\|^2$ (see \Cref{lem:H_theta_bound}). The recursion for the SGD algorithm error  \eqref{eq:sgd_recursion_main_new} can be expressed as
+\begin{equation}
+\label{eq: sgd_reccurence_with_remainder_main}
+\textstyle
+\theta_k - \thetas = (\Id_d - \alpha_k G) (\theta_{k-1} - \thetas) - \alpha_k ( \eta(\xi_k) + g(\theta_{k-1}, \xi_k) + H(\theta_{k-1}))\eqsp.
+\end{equation}
+For $i \in \{0,\ldots,n-1\}$, we define the matrices
+\begin{equation}
+\label{eq:Q_i_def}
+\textstyle
+Q_i = \alpha_i\sum_{j=i}^{n-1}\prod_{k=i+1}^{j}(\Id_d-\alpha_k G)\eqsp,
+\end{equation}
+where empty products are defined to be equal to $\Id_d$ by convention.
+Then taking average of \eqref{eq: sgd_reccurence_with_remainder_main} and rearranging the terms, we obtain the following expansion: 
+\begin{equation}
+\label{eq:linear and nonlinear terms}
+\textstyle
+\sqrt{n}(\bar\theta_n -\thetas) = W + D\eqsp, \quad W = - \frac{1}{\sqrt{n}}\sum_{i=1}^{n-1}Q_i\eta(\xi_i), \eqsp \quad D = \sqrt{n}(\bar\theta_n -\thetas) - W\eqsp.
+\end{equation}
+Note that $W$ is a weighted sum of i.i.d. random vectors with mean zero and covariance matrix 
+\begin{equation}
+\label{eq:sigma_n_def} 
+\textstyle
+\Sigma_n = n^{-1} \sum_{k=1}^{n-1} Q_k \noisecov Q_k^\top \eqsp,
+\end{equation}
+and $D$ is the remainder term which is defined in Appendix \ref{sec:Gar_real_world_proof}, equation \eqref{eq:linear and nonlinear terms appendix}. Furthermore, in \Cref{sec: proof of difference between cov} we show that $Q_i$ may be approximated by $G^{-\top}$ and $\Sigma_n$ approximates 
+\begin{equation}
+\label{eq:Sigma_infty_def}
+\textstyle
+\Sigma_\infty = G^{-1} \Sigma_{\xi} G^{-\top}\eqsp.
+\end{equation}
+We expect that the summand $D$ does not significantly distort the asymptotic distribution for the linear statistic $W$, which should be Gaussian by virtue of the central limit theorem.  An important question is the choice of the approximating Gaussian distribution $\mathcal N(0, \Sigma)$ with $\Sigma = \Sigma_n$ or $\Sigma_\infty$ as well their bootstrap counterpart $\Sigma^\boot$. This choice is instrumental in the sense that it does not change the procedure \eqref{eq:sgd_bootstrap}, but only affects the rates in \eqref{eq:boot_validity_supremum}. The authors of \cite{JMLR:v19:17-370} choose the approximation with $\mathcal N(0,  \Sigma_{\infty})$ for their asymptotic analysis. A similar approach was considered in \cite[Theorem 3]{samsonov2024gaussian} for the LSA algorithm setting. However, as it will be shown later in  \Cref{cor:berry-esseen}, this choice implies that the rate of normal approximation in \eqref{eq:boot_validity_supremum} is not faster than $n^{-1/4}$. At the same time, \Cref{th:bound_kolmogorov_dist_pr_sigma_n} and \Cref{GAR bootstrap_main} below demonstrate that we can achieve approximation rates of up to $n^{-1/2}$ by selecting $\Sigma = \Sigma_n$ in the diagram \ref{eq:diagram}, and its bootstrap-world counterpart in the Gaussian approximation. To finish the proof, it remains to apply the Gaussian comparison inequality; see \Cref{app:proof_th_main_1}. Detailed proof of \Cref{th:bootstrap_validity} is provided in \Cref{sec: bootstrap validity section}.
+\end{proof}
+\paragraph{Discussion.} In \cite{samsonov2024gaussian}, a counterpart of \Cref{th:bootstrap_validity} was established with an approximation rate of order $n^{-1/4}$ up to logarithmic factors for the setting of the LSA algorithm. The obtained rate is suboptimal, since the authors chose $\mathcal{N}(0,\Sigma_{\infty})$ for Gaussian approximation when showing bootstrap validity. A recent paper \cite{wu2024statistical} improved this rate to $n^{-1/3}$ for the temporal difference (TD) procedure with linear function approximation. The algorithm they considered is based on the direct estimate of $\Sigma_{\infty}$, yielding a rate of order $n^{-1/3}$ when approximating the distribution of $\sqrt{n}(\bar{\theta}_n-\thetas)$ by $\mathcal{N}(0,\hat{\Sigma}_n)$ with a suitably constructed $\Sigma_n$; see \cite[Theorem 3.4 and 3.5]{wu2024statistical}. The authors of \cite{chen2020aos} constructed a plug-in estimator $\hat{\Sigma}_n$ of $\Sigma_{\infty}$ and showed that $\PE[\norm{\hat{\Sigma}_n - \Sigma_{\infty}}] \lesssim C n^{-\gamma/2}$, $\gamma \in (1/2,1)$, under weaker assumptions than those considered in the current section. However, this bound is not sufficient to prove the analogue of the Gaussian comparison result \Cref{lem:bound_kolmogorov_dist_sigma_n_sigma_infty} for $\mathcal{N}(0,\hat{\Sigma}_n)$ and $\mathcal{N}(0,\Sigma_{\infty})$ on a set with large $\PP$-probability. The latter result would require high-probability bounds on $\norm{\hat{\Sigma}_n - \Sigma_{\infty}}$, which are more complicated and may require additional assumptions compared to those in \cite{chen2020aos}. Moreover, estimating the error between the distribution of $\sqrt{n}(\bar{\theta}_n - \thetas)$ and $\mathcal{N}(0,\hat{\Sigma}_n)$ also requires a Berry-Esseen type bound on the distance between $\sqrt{n}(\bar{\theta}_n - \thetas)$ and $\mathcal{N}(0,\Sigma_\infty)$. As we show in \Cref{cor:berry-esseen}, the approximation rate in the latter problem vanishes as $\gamma \to 1$, which introduces an additional trade-off in the potential analysis of plug-in procedures based on estimating $\Sigma_\infty$. This effect highlights the main difference between the multiplier bootstrap approach and the plug-in approach of \cite{chen2020aos}.
+
+
+\subsection{Gaussian approximation in the real world}
+\label{sec:gaus_approximation}
+For results of this section, assumptions \Cref{ass:bound_noise} and \Cref{ass:step_size_new_boot} can be relaxed.  We impose a family of assumptions, denoted as \Cref{ass:noise_decomposition}($p$) with $p \geq 2$, on the noise sequence $\zeta_k$, and \Cref{ass:step_size} on the step sizes $\alpha_k$:
+\begin{assum}[p]
+\label{ass:noise_decomposition}
+Conditions (i) and (ii) from \Cref{ass:bound_noise} holds. Moreover, there exists $\sigma_p > 0$ such that $\PE^{1/p}[\|\eta(\xi_1)\|^p]\leq \sigma_p\eqsp.$  
+\end{assum}
+\begin{assum}
+\label{ass:step_size}
+Suppose that $\alpha_k = c_0 / (k_0+k)^{\gamma}$, where $\gamma \in (1/2, 1)$, $k_0\geq 1$, and $c_0$ satisfies $2c_0L_1\leq 1$.
+\end{assum}
+Note that $\Cref{ass:step_size_new_boot}$ implies \Cref{ass:step_size}, as well as \Cref{ass:bound_noise} implies \Cref{ass:noise_decomposition}($p$) for any $p \geq 2$. In the main result of this section we provide the Gaussian approximation result for $\sqrt{n}(\bar \theta_n -\thetas)$ with $\mathcal{N}(0,\Sigma_n)$, which refines the bounds obtained in \cite[Theorem~3.4]{shao2022berry} and is instrumental for further studies of normal approximation with $\mathcal{N}(0,\Sigma_{\infty})$ in \Cref{sec:shao_self-normalized}.
+\begin{theorem}    
+\label{th:bound_kolmogorov_dist_pr_sigma_n}
+Assume \Cref{ass:L-smooth}, \Cref{ass:hessian_Lipschitz_ball}, \Cref{ass:noise_decomposition}($4$), \Cref{ass:step_size}. Then, with $Y \sim \mathcal{N}(0,\Id_d)$, it holds that 
+\begin{equation}
+\label{eq:kolm-dist}
+\kolmogorov(\sqrt{n} \Sigma_{n}^{-1/2}(\bar\theta_n -\thetas), Y) \leq \frac{\ConstC_4}{\sqrt{n}}   +  \frac{\ConstC_5}{n^{\gamma - 1/2}}+ \frac{\ConstC_6}{n^{\gamma/2}}\eqsp,
+\end{equation}
+where $\ConstC_4, \ConstC_5, \ConstC_6$ are given in Appendix \ref{sec:Gar_real_world_proof}, equation \eqref{eq:def_Const_M_3_i}. Moreover, since $\Sigma_n$ is non-degenerate, and an image of a convex set under non-degenerate linear mapping is a convex set, we have 
+\begin{align}
+\kolmogorov(\sqrt{n}\Sigma_n^{-1/2}(\bar\theta_n -\thetas), Y) = \kolmogorov(\sqrt{n}(\bar \theta_n -\thetas), \Sigma_n^{1/2} Y)\eqsp.
+\end{align}
+\end{theorem}
+\begin{remark}
+The constants $C_4, C_5, C_6$ in \Cref{th:bound_kolmogorov_dist_pr_sigma_n} depend on the problem dimension $d$ as well as on $\sigma_2$, $\sigma_4$, and $\|\theta_0 - \thetas \|$.
+To make the dependence on $d$ explicit, we assume the natural scaling $
+\sigma_2, \ \sigma_4, \ \|\theta_0 - \theta^\ast\| \ \lesssim\ \sqrt{d}.
+$
+Under this assumption, \Cref{th:bound_kolmogorov_dist_pr_sigma_n} yields
+\begin{equation}
+   \kolmogorov(\sqrt{n} \Sigma_{n}^{-1/2}(\bar\theta_n -\thetas), Y)  \lesssim \frac{d^2}{\sqrt{n}}   +  \frac{d^{3/2}}{n^{\gamma - 1/2}}+ \frac{d^{3/2}}{n^{\gamma/2}}\eqsp,
+\end{equation}
+Here the notation $\lesssim$ means that the inequality holds up to constants that do not depend on $n$ or $d$.
+\end{remark}
+\begin{remark} When \( \gamma \to 1 \), the correction terms above scale as \(\mathcal{O}(1/\sqrt{n}) \), yielding the overall approximation rate that approaches \( 1/\sqrt{n} \). Expressions for $\ConstC_4, \ConstC_5, \ConstC_6$ from \Cref{th:bound_kolmogorov_dist_pr_sigma_n} depend upon the problem dimension $d$, parameters specified in \Cref{ass:L-smooth} - \Cref{ass:noise_decomposition}($4$)- \Cref{ass:hessian_Lipschitz_ball}-\Cref{ass:step_size}. Moreover, $\ConstC_5$ depends upon $\norm{\theta_0-\thetas}$. When $\gamma \in (0,1)$, we have that $1/n^{\gamma/2} < 1/n^{\gamma-1/2}$, thus, the term $\ConstC_5/n^{\gamma-1/2}$ dominates. We prefer to keep both terms in \eqref{eq:kolm-dist}, since they are responsible for the moments of statistics $\frac{1}{\sqrt{n}}\sum_{i=1}^{n-1}Q_iH(\theta_{i-1})$ and $\frac{1}{\sqrt{n}}\sum_{i=1}^{n-1}Q_ig(\theta_{i-1}, \xi_i)$, respectively. The first of them has non-zero mean, since $H(\theta_{i-1})$ is quadratic in $\norm{\theta_i-\thetas}^2$. When using constant step size SGD, one can correct this term using the Richardson-Romberg technique \cite{durmus2020biassgd,SheshukovaICLR}, however, it is unclear if this type of ideas can be generalized for diminishing step size.
+\end{remark}
+\begin{proof}[Proof sketch of \Cref{th:bound_kolmogorov_dist_pr_sigma_n}] The decomposition \eqref{eq:linear and nonlinear terms} represents a particular instance of the general problem of Gaussian approximation for nonlinear statistics of the form $\sqrt{n}(\bar\theta_n -\thetas)$, where the estimator is expressed as the sum of linear and nonlinear components. 
+To establish the Gaussian approximation result, we adapt the arguments from \cite{shao2022berry}, which can be stated as follows. Let \( X_1, \ldots, X_n \) be independent random variables taking values in some space \( \mathcal{X} \), and let \( T = T(X_1, \ldots, X_n) \) be a general \( d \)-dimensional statistic that can be decomposed as  
+\begin{equation}
+\label{eq:W-D-decomposition} 
+\textstyle 
+W := W(X_1,\ldots,X_n) = \sum_{\ell = 1}^n Z_\ell, \quad D := D(X_1, \ldots, X_n) = T - W\eqsp.
+\end{equation}
+Here, we define \( Z_\ell = r_\ell(X_\ell) \), where \( r_\ell: \mathcal{X} \to \rset^d \) is a Borel-measurable function. The term \( D \) represents the nonlinear component and is treated as an error term, assumed to be "small" relative to \( W \) in an appropriate sense.  
+Suppose that \( \PE[Z_\ell] = 0 \) and that the $Z_{\ell}$ is normalized in such a way that \( \sum_{\ell=1}^n \PE[Z_\ell Z_\ell^\top] = \Id_d \) holds. Let   $\Upsilon_n = \sum_{\ell=1}^n \PE[\|Z_\ell\|^3]$. Then, for \( Y \sim \mathcal{N}(0,\Id_d) \), the following bound holds:
+\begin{equation}
+\label{eq:shao_zhang_bound_main}
+\kolmogorov(T, Y) \leq 259 d^{1/2} \Upsilon_{n} + 2 \PE[\|W\| \|D\|] + 2 \sum_{\ell=1}^n \PE[\|Z_\ell\| \|D - D^{(\ell)}\|],
+\end{equation}
+where \( D^{(\ell)} = D(X_1, \ldots, X_{\ell-1}, X_{\ell}^{\prime}, X_{\ell+1}, \ldots, X_n) \) and \( X_\ell^{\prime} \) is an independent copy of \( X_\ell \). This result follows from \cite[Theorem~2.1]{shao2022berry}. Furthermore, this bound can be extended to the case where \( \sum_{\ell=1}^n \PE[Z_\ell Z_\ell^\top] = \Sigma \succ 0 \), as detailed in \cite[Corollary~2.3]{shao2022berry}. In order to apply \eqref{eq:shao_zhang_bound_main}, we let $X_i = \xi_i$, $Z_{\ell} = h(X_{\ell})$, $\xi_{i}^{\prime}$ be an i.i.d. copy of $\xi_i$. Then we need to upper bound $\PE^{1/2}[\norm{D(\xi_1,\ldots,\xi_{n-1})}^2]$ and $\PE^{1/2}[\norm{D - D_{i}^{\prime}}^2]$, respectively. Detailed proof is given in \Cref{sec:Gar_real_world_proof}.
+\end{proof}
+
+\subsection{Gaussian approximation in the bootstrap world} 
+\label{GAR boot world sec}
+
+In the main result of this section, we study the Gaussian approximation result for $\sqrt n  (\bar{\theta}_{n}^\boot - \bar{\theta}_n)$ with appropriate normal distribution with respect to $\PPb$. Despite this result is similar in its nature with the one of \Cref{th:bound_kolmogorov_dist_pr_sigma_n}, it requires to handle some significant challenges that arises when working in the "bootstrap world". Our first steps are the same as in \eqref{eq: sgd_reccurence_with_remainder_main} and \eqref{eq:sgd_bootstrap}:
+\begin{equation}
+\label{eq:bootstrap_reccurence_with_remainder}
+    \begin{split}
+    \theta_{k}^{\boot}-\theta_{k}  &= (I-\alpha_{k}G)(\theta_{k-1}^{\boot}-\theta_{k-1}) \\
+     &- \alpha_k\bigl(H(\theta_{k-1}^{\boot}) +g(\theta_{k-1}^{\boot}, \xi_k) -  H(\theta_{k-1}) -g(\theta_{k-1}, \xi_k)\bigr)\\&- \alpha_k(w_k-1)\bigl( G(\theta_{k-1}^{\boot}-\thetas)+\eta(\xi_k) + g(\theta_{k-1}^{\boot}, \xi_k) + H(\theta_{k-1}^{\boot})\bigr)\eqsp.   
+    \end{split}
+\end{equation}
+Taking an average of \eqref{eq:bootstrap_reccurence_with_remainder} and rearranging the terms, we obtain a counterpart of \eqref{eq:linear and nonlinear terms}:
+\begin{equation}
+\label{eq:D_boot-def}
+\begin{split}
+   &\sqrt{n}(\prtheta_n^{\boot}-\prtheta_{n}) = W^\boot + D^\boot \eqsp, \\  
+    &W^\boot = -\frac{1}{\sqrt{n}} \sum_{i=1}^{n-1}(w_i-1) Q_{i} \eta(\xi_i) \eqsp,  \quad   D^\boot = \sqrt{n}(\prtheta_n^{\boot}-\prtheta_{n}) - W^\boot \eqsp. 
+\end{split}
+\end{equation}
+Here $W^\boot$ is a weighted sum of i.i.d. random variables $\Xi^{n-1}$, such that  $\PEb[W^\boot] = 0$ and 
+\begin{equation}
+\label{Sigman boot def}
+\textstyle 
+\PEb[W^\boot \{W^\boot\}^{\top}] := \Sigma_{n}^\boot = n^{-1} \sum_{i=1}^{n-1} Q_i \eta (\xi_i) \eta(\xi_i)^\top Q_i^\top\eqsp,
+\end{equation}
+and $D^\boot$ is a non-linear statistic of $\Xi^{n-1}$. The principal difficulty arises when considering the conditional distribution of $\sqrt n  (\bar{\theta}_{n}^\boot - \bar{\theta}_n)$ given the data $\Xi^{n-1}$. In fact, the approach of \cite{shao2022berry} would require to control the second moments of $D^\boot$ and $D^\boot - \{D^\boot\}^{(i)}$ with respect to a bootstrap measure $\PPb$, on the high-probability event with respect to a measure $\PP$. At the same time, we loose a martingale structure of the summands in $D^\boot$, unless we condition on the extended filtration 
+\begin{equation}
+\label{eq: extended filtration}
+  \widetilde{\F}_i = \sigma(w_1,\ldots w_i, \xi_1,\ldots \xi_i) \eqsp, 1 \le i \le n-1 \eqsp.
+\end{equation} 
+Therefore, it is not clear if we can directly apply the approach of \cite{shao2022berry} discussed in Section~\ref{sec:gaus_approximation}. Instead, we have to use the linearization approach based on the high-order moment bounds for the remainder term $D^{\boot}$ (see \Cref{nonlinearapprox} in \Cref{sec: bootstrap validity section}). This justifies the strong bounded noise assumption \Cref{ass:bound_noise}, that we had to impose. We state the main result of this section below:
+\som{I think we still forgot to define $Y^\boot$}
+\begin{theorem}
+\label{GAR bootstrap_main}
+Assume \Cref{ass:L-smooth} - \Cref{ass:n_lower_bound}. Then with $\PP$ - probability at least $1 - 2/n$, it holds
+\begin{equation}
+\sup_{B \in \Conv(\rset^d)}|\PPb( \sqrt n\{\Sigma_n^\boot\}^{-1/2}   (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B) - \PPb(Y^\boot \in B)| \leq  \frac{M_{3,1}^\boot}{n^{1/2}}  +  \frac{M_{3,2}^\boot  \log n}{n^{\gamma-1/2}}  + \frac{M_{3,3}^\boot \log^{3/2} n}{n^{\gamma/2}} \eqsp,
+\end{equation}
+where $\{M_{3,i}^\boot\}_{i=1}^3$ are defined in Appendix \ref{subsec:GAR in the bootstrap world}, equation \eqref{M_3i boot def}. 
+\end{theorem}
+\begin{proof}[Proof sketch of \Cref{GAR bootstrap_main}] We apply the bound
+\begin{equation}
+\label{crude bound for nonlinear stat}
+\begin{split}
+&\sup_{B \in \Conv(\rset^d)}|\PPb(\{\Sigma_n^\boot\}^{-\tfrac{1}{2}} (W^\boot + D^\boot) \in B) - \PPb(Y^\boot \in B)|  \\ 
+&\quad \leq \sup_{B \in \Conv(\rset^d)}|\PPb(\{\Sigma_n^\boot\}^{-\tfrac{1}{2}} W^\boot \in B) - \PPb(Y^\boot \in B)| +  2 c_d (\PEb[\norm{\{\Sigma_n^\boot\}^{-\tfrac{1}{2}} D^\boot}^p])^{\tfrac{1}{1+p}}\eqsp, 
+\end{split}
+\end{equation}
+where $c_d \le 4 d^{1/4}$ is the isoperimetric constant of the class of convex sets. The proof of \eqref{crude bound for nonlinear stat} is provided in \Cref{nonlinearapprox} in \Cref{subsec:GAR in the bootstrap world}. 
+We can control $\bar{\PE}[\norm{D^\boot}^p]$ by Burkholder's inequality, where $\bar{\PE}$ denotes the expectation w.r.t. the product measure $\PP_\xi^{\otimes n} \otimes \PP_w^{\otimes n}$. Then we proceed with Markov's inequality to obtain $\PP$ -- high-probability bounds on the behavior of $\PEb[\norm{D^\boot}^p]$. This result requires us to provide bounds for
+\begin{equation}
+\label{eq:hpd_bounds_last_iterate}
+\textstyle 
+\bar{\PE}^{1/p}[\norm{\theta_k - \thetas}^{p}] \quad \text{  and  } \quad \bar{\PE}^{1/p}[\norm{\theta_k^{\boot} - \thetas}^{p}]\eqsp, \quad k \in \{1,\ldots,n-1\}\eqsp,
+\end{equation}
+with $p \simeq \log{n}$ and polynomial dependence on $p$. To control the second term in the r.h.s. of \eqref{crude bound for nonlinear stat} we note that the matrix $\Sigma_n^\boot$ concentrates around $\Sigma_n$ due to the matrix Bernstein inequality (see \Cref{lem:matrix_bernstein} for details). Hence, there is a set $\Omega_1$ such that $\PP(\Omega_1) \geq 1-1/n$ and $\lambda_{\min}(\Sigma_n^\boot) > 0$ on $\Omega_1$. Moreover, on this set we may use Berry-Essen-type bound for non-i.i.d. sums of random vectors. Detailed proof is given in \Cref{subsec:GAR in the bootstrap world}.  
+\end{proof}
+\begin{remark}
+The constants $M_{3,1}^\boot, M_{3,2}^\boot, M_{3,3}^\boot$ in \Cref{GAR bootstrap_main} depend on the problem dimension $d$ as well as on $C_{1,\xi}$, $C_{2,\xi}$, and $\|\theta_0 - \thetas \|$.
+To make the dependence on $d$ explicit, we assume the natural scaling $
+C_{1,\xi}, \ C_{2,\xi},\ \|\theta_0 - \theta^\ast\| \ \lesssim\ \sqrt{d}.
+$
+Under this assumption, \Cref{GAR bootstrap_main} yields
+\begin{equation}
+   \sup_{B \in \Conv(\rset^d)}|\PPb( \sqrt n\{\Sigma_n^\boot\}^{-1/2}   (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B) - \PPb(Y^\boot \in B)| \lesssim  \frac{d^2}{n^{1/2}}  +  \frac{d^{5/4}  \log n}{n^{\gamma-1/2}}  + \frac{d^{3/4} \log^{3/2} n}{n^{\gamma/2}} 
+\end{equation}
+Here the notation $\lesssim$ means that the inequality holds up to constants that do not depend on $n$ or $d$.
+\end{remark}
+
+
+
+\subsection{Rate of convergence in the Polyak--Juditsky central limit theorem}
+\label{sec:shao_self-normalized}
+
+In the final part of this section, we discuss the issue of transition from $\Sigma_n$ to $\Sigma_\infty$ and estimation of convergence rates in the Polyak--Juditsky result \eqref{eq:CLT_fort}. We utilize the result of \Cref{th:bound_kolmogorov_dist_pr_sigma_n} together with the following lemma.  
+
+\begin{lemma}
+\label{lem:bound_kolmogorov_dist_sigma_n_sigma_infty}
+Assume that \cref{ass:L-smooth} and \Cref{ass:step_size} hold. Let \( Y, Y^\prime \sim \mathcal{N}(0, \Id_d) \). Then, the Kolmogorov distance between the distributions of \( \Sigma_n^{1/2} Y \) and \( \Sigma_\infty^{1/2} Y^\prime \) is bounded by  
+\begin{equation}
+    \kolmogorov (\Sigma_n^{1/2} Y, \Sigma_\infty^{1/2} Y^\prime) \leq  C_{\infty} n^{\gamma-1} \eqsp,
+\end{equation}
+where the constant \( C_{\infty} \) is defined in \eqref{eq:def_C_infty}.
+\end{lemma}
+\Cref{th:bound_kolmogorov_dist_pr_sigma_n}, \Cref{lem:bound_kolmogorov_dist_sigma_n_sigma_infty}, and triangle inequality imply the following result on closeness to $\mathcal{N}(0,\Sigma_{\infty})$. 
+\begin{theorem}
+\label{cor:berry-esseen}
+Assume \Cref{ass:L-smooth}, \Cref{ass:hessian_Lipschitz_ball}, \Cref{ass:noise_decomposition}($4$), \Cref{ass:step_size}. Then, with $Y \sim \mathcal{N}(0,\Id_d)$ it holds that 
+    \begin{equation}
+    \label{eq:Berry-Esseen_Bound_Sigma_infty}
+        \kolmogorov(\sqrt{n}(\bar\theta_n -\thetas), \Sigma_\infty^{1/2} Y)  \leq 
+        \frac{\ConstC_4}{\sqrt{n}}   +  \frac{\ConstC_5}{n^{\gamma - 1/2}}+ \frac{\ConstC_{6}}{n^{\gamma/2}} + \frac{C_\infty}{ n^{1 - \gamma}} \eqsp,
+   \end{equation}
+   where $\ConstC_4, \ConstC_5$ and $\ConstC_6$ are given in Theorem \ref{th:bound_kolmogorov_dist_pr_sigma_n}. 
+\end{theorem}
+
+\vspace{-2mm}
+\paragraph{Discussion.} Theorem~\ref{th:bound_kolmogorov_dist_pr_sigma_n} reveals that the normal approximation through \(\mathcal{N}(0,\Sigma_n)\) improves when the step sizes \(\alpha_k\) are less aggressive, that is, as \(\gamma \to 1\). However, \Cref{cor:berry-esseen} shows that there is a trade-off, since the rate at which \(\Sigma_n\) converges to \(\Sigma_{\infty}\) also affects the overall quality of the approximation. Optimizing the bound in \eqref{eq:Berry-Esseen_Bound_Sigma_infty} for \(\gamma\) yields an optimal value of \(\gamma = 3/4\), leading to the following approximation rate:
+\begin{align}
+\label{eq:optimal_Berry-Esseen_Bound_Sigma_infty} 
+\kolmogorov(\sqrt{n}(\bar\theta_n -\thetas), \Sigma_\infty^{1/2} Y)  \leq \frac{\ConstC_1^{\prime}}{n^{1/4}} + \frac{\ConstC_2^{\prime}}{\sqrt{n}}(\norm{\theta_0-\thetas}+\norm{\theta_0-\thetas}^2)\eqsp,
+\end{align}
+where $\ConstC_1^{\prime}$ and $\ConstC_2^{\prime}$ are instance-dependent quantities (but not depending on $\norm{\theta_0-\thetas}$), that can be inferred from \Cref{cor:berry-esseen}. Given the result of \Cref{cor:berry-esseen} one can proceed with a non-asymptotic evaluation of the methods for constructing confidence intervals based on direct estimation of $\Sigma_{\infty}$, such as \cite{chen2020aos,zhu2023online_cov_matr}.  
+\vspace{-2mm}
+\paragraph{Lower bounds}
+We provide a lower bound indicating that the bound \Cref{cor:berry-esseen} is tight at least in some regimes of step size decay power $\gamma \in (1/2,1)$. For this aim we consider minimization problem \eqref{eq:stoch_minimization} of the following form:
+\[
+f(\theta) = \theta^2/2 \to \min_{\theta \in \rset}\eqsp, \quad \theta_0 = 0\eqsp.
+\]
+In this case $\thetas = 0$. We consider an additive noise model, that is, the stochastic gradient oracles $ F(\theta,\xi)$ have a form $F(\theta,\xi) = \theta + \xi$, where  $\xi \sim \mathcal{N}(0,1)$. Enrolling \eqref{eq:sgd_recursion_main}, we get
+\begin{equation}
+\label{eq:theta_k_recursion}
+\theta_k = -\sum_{j=1}^{k}\alpha_{j}\prod_{\ell=j+1}^{k}(1- a \alpha_\ell) \xi_{j} \text{ and } \sqrt{n}\bar\theta_{n} = -\frac{1}{\sqrt{n}}\sum_{j=1}^{n-1}Q_{j} \xi_{j}\eqsp,
+\end{equation}
+where $Q_{j} = \alpha_{j}\sum_{k=j}^{n-1}\prod_{\ell=j+1}^{k}(1-\alpha_{\ell})$.
+Note that
+$\sqrt{n}(\bar\theta_{n} - \thetas)$ follows normal distribution $\mathcal{N}(0,\sigma^2_{n,\gamma})$ with $\sigma^2_{n,\gamma} = \frac{1}{n}\sum_{j=1}^{n-1}Q_{j}^2$. 
+Due to \Cref{lem:bound_kolmogorov_dist_sigma_n_sigma_infty} (see also equation \eqref{eq:difference_sigma_n_infty_appendix} in the Appendix), we have $G = 1, \Sigma_{\infty} = 1$, and $\sigma^2_{n,\gamma} \to 1$ as $n \to \infty\eqsp$. Moreover, the following lower bound holds:
+\begin{theorem}
+\label{prop:lower_bounds}
+Consider the sequence $\{\theta_k\}_{k \in \nset}$ defined by the recurrence \eqref{eq:theta_k_recursion} with $\alpha_{j} = c_0/(1+j)^{\gamma}$. Then it holds, for the number of observations $n$ sufficiently large, that 
+\begin{equation}
+\label{eq:variance_lower_bound}
+\textstyle
+|\sigma^2_{n,\gamma} - 1| > \frac{C_1(\gamma,c_0)}{n^{1-\gamma}}\eqsp, 
+\end{equation}
+where the constant $C_1(\gamma,c_0)$ depends only upon $c_0$ and $\gamma$. Moreover, for $n$ large enough
+\begin{equation}
+\label{eq:Kolmogorov_lower_bound}
+\textstyle
+\kolmogorov(\sqrt{n}(\bar\theta_{n} - \thetas), \mathcal{N}(0,1)) > \frac{C_2(\gamma,c_0)}{n^{1-\gamma}}\eqsp.
+\end{equation}
+\end{theorem}
+\textbf{Discussion.} Proof of \Cref{prop:lower_bounds} is provided in \Cref{sec:proof_lower_bound}, together with some simple numerical simulations which indicate the tightness of the lower bound \eqref{eq:variance_lower_bound}. Note that the bound \eqref{eq:Kolmogorov_lower_bound} reveals that the distribution of $\sqrt{n}(\bar\theta_{n} - \thetas)$ can not be approximated by $\mathcal{N}(0,\Sigma_{\infty})$ with the rate faster than $1/n^{1-\gamma}$. Moreover, it shows that the rate of normal approximation in \Cref{cor:berry-esseen} can not be improved when $\gamma \in [3/4;1)$. This fact is extremely important when taking into account the bootstrap validity result of \Cref{th:bootstrap_validity} and normal approximation in \Cref{th:bound_kolmogorov_dist_pr_sigma_n}. Indeed, both results suggests that the rates of normal approximation of order up to $1/\sqrt{n}$ can be achieved when $\gamma \to 1$, but they require to consider another covariance matrix $\Sigma_n$, corresponding to the linearized recurrence in \eqref{eq:sigma_n_def}. At the same time, in the regime $\gamma \to 1$, the approximation by $\mathcal{N}(0,\Sigma_{\infty})$ can be too slow. It is an interesting and, to the best of our knowledge, open question to provide lower bounds analogous to \Cref{prop:lower_bounds} which show the tightness of other summands in \Cref{cor:berry-esseen} in the regime $1/2 < \gamma < 3/4$.
+\section{Conclusion}
+\input{sgd_conclusion}
+
+
+\clearpage
+\newpage
+
+% Acknowledgments---Will not appear in anonymized version
+\bibliographystyle{plain}
+\bibliography{references}
+
+\newpage
+%Checklist 
+%\input{checklist.tex}
+
+\newpage 
+% % \crefalias{section}{appendix} % uncomment if you are using cleveref
+ 
+\appendix
+\tableofcontents
+
+
+\section{Proof of Theorem \ref{th:bootstrap_validity}}
+\label{sec: bootstrap validity section}
+\input{Bootstrap_validity}
+
+\section{Proof of Theorem \ref{th:bound_kolmogorov_dist_pr_sigma_n}}
+\label{sec:Gar_real_world_proof}
+\input{GAR_proof}
+
+\section{Proof of Theorem \ref{GAR bootstrap_main}}
+\label{subsec:GAR in the bootstrap world}
+\input{GAR_bootstrap_proof}
+
+
+\section{Proof of Theorem \ref{cor:berry-esseen}}
+\label{sec:Gar_real_world_sigma_infty}
+\input{PYCLT_proof}
+
+
+
+\section{Lower bounds}
+\label{sec:proof_lower_bound}
+\input{lower_bounds}
+
+\section{Results for the last iterate}
+\subsection{Last iterate bound}
+\label{sec:last_iterate}
+\input{last_iterate}
+\subsection{High probability bounds on the last iterate}
+\label{sec:high_prob_last_iterate}
+\input{high-prob-bound}
+
+\section{Technical bounds}
+\label{sec:append_technical}
+\input{technical_bounds.tex}
+\end{document}

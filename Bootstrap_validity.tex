@@ -1,0 +1,173 @@
+We begin this section with explicit bound on the number of observations $n$ stated in \Cref{ass:n_lower_bound}. 
+\setcounter{assumprime}{5}
+\begin{assumprime}
+\label{ass:n_lower_bound_full}
+Number of observations $n$ satisfies $n \geq \rme^3$ and $\frac{n}{\log(2dn)}\geq \max(1, \frac{(20 C_{Q, \xi}C_{\Sigma}^2)^2}{9})$, where the constants $C_{Q, \xi}$ and $C_\Sigma$ are defined in \eqref{eq:const_C_Q_xi_def} and \eqref{eq:def_C_Sigma}, respectively.
+\end{assumprime}
+
+
+\subsection{Proof of Theorem \ref{th:bootstrap_validity}}
+\label{app:proof_th_main_1}
+
+Recall that our proof of non-asymptotic bootstrap validity is based on the Gaussian approximation performed in both the “real” world and the bootstrap world, combined with the  Gaussian comparison inequality, that is:
+\begin{figure}[h]
+\centering
+\begin{tikzcd}[column sep = 110pt]
+\label{eq:diagram_appendix}
+    \text{Real world: \quad\quad} \sqrt n  (\bar{\theta}_{n} - \thetas) \arrow[<->]{r}{\text{Gaussian approximation, Th. \ref{th:bound_kolmogorov_dist_pr_sigma_n}}}  & \mathcal N(0,  \Sigma_n)  \arrow[<->]{d}{\text{Gaussian comparison} } 
+\\
+\text{Bootstrap world: } \sqrt n  (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \arrow[<->]{r}{\text{Gaussian approximation, Th. \ref{GAR bootstrap_main}}} & \mathcal N(0,   \Sigma_n^\boot )\eqsp, \\ 
+\end{tikzcd}
+\end{figure}
+\\
+where $\Sigma_n$ and $\Sigma_n^\boot$ are defined in \ref{eq:sigma_n_def} and \ref{Sigman boot def} respectively.
+Recall that $Y \sim \mathcal{N}(0, \Id)$ under $\PP$ and $Y^\boot \sim \mathcal{N}(0, \Id)$ under $\PPb$.
+
+To formalize the scheme described above, we consider the following decomposition
+\begin{equation}
+    \sup_{B \in \Conv(\rset^{d})} |\PPb(\sqrt n (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B ) - \PP(\sqrt n (\bar{\theta}_n - \thetas) \in B)| \leq T_1 + T_2 + T_3 \eqsp,
+\end{equation}
+where 
+\begin{align}
+    &T_1 =  \sup_{B \in \Conv(\rset^{d})} |\PP(\sqrt n (\bar{\theta}_n - \thetas)\in B)- \PP(\Sigma_n^{1/2}Y\in B)|\eqsp,\\
+    &T_2 = \sup_{B \in \Conv(\rset^d)}|\PPb( \sqrt n   (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B) - \PPb(\{\Sigma_n^\boot\}^{1/2}Y^\boot \in B)|\eqsp,\\
+    & T_3 =  \sup_{B \in \Conv(\rset^{d})} |\PPb(\{\Sigma_n^\boot\}^{1/2}Y^\boot \in B)-\PP(\Sigma_n^{1/2}Y\in B)|\eqsp.
+\end{align}
+Hence, from \Cref{th:bound_kolmogorov_dist_pr_sigma_n}  (see the proof in \ref{sec:Gar_real_world_proof})
+it follows 
+\begin{equation}
+    T_1 \leq \frac{\ConstC_4}{\sqrt{n}}   +  \frac{\ConstC_5}{n^{\gamma - 1/2}}+ \frac{\ConstC_6}{n^{\gamma/2}}\eqsp,
+\end{equation}
+where $\ConstC_4, \ConstC_5, \ConstC_6$ are given in equation \eqref{eq:def_Const_M_3_i}.  Note that $\ConstC_4, \ConstC_5, \ConstC_6$ depend on the constants $\sigma_2$ and $\sigma_4$ from \Cref{ass:bound_noise}. However, under \Cref{ass:noise_decomposition}(iii), this condition holds with $ \sigma_2, \sigma_4 \lesssim C_{\xi}\sqrt{d}.$
+
+Recall that 
+\begin{equation}
+    \sqrt n   (\bar{\theta}_{n}^\boot - \bar{\theta}_n) = W^\boot + D^\boot\eqsp,
+\end{equation}
+where $W^\boot$ is a linear statistic of $\Xi^{n-1}$ with $\PEb[W^\boot\{W^\boot\}^{\top}] = \Sigma_n^b$ and $D^\boot$ is a non-linear statistic of $\Xi^{n-1}$. To control the terms $T_2$ and $T_3$, we require high-probability bounds. To this end, we introduce the following sets:
+\begin{equation}
+\label{def:Omega_0}
+    \Omega_0 =\{\{\PEb[\norm{D^\boot}^{p}]\}^{1/p} \leq M_{1,1}^{\boot}\rme^{1/p}p^{3/2}n^{1/p-\gamma/2} +  M_{2,1}^{\boot}\rme^{2/p}p n^{1/2+1/p-\gamma}\}\eqsp, 
+\end{equation}
+\begin{equation}
+\label{def:Omega_1}
+    \Omega_1 = \{ \norm{\Sigma_n^\boot - \Sigma_n} \leq \frac{10C_{Q,\xi}\sqrt{\log(2d n)}}{3\sqrt{n}}\}\eqsp,
+\end{equation}
+where $M_{1,1}^{\boot},M_{2,1}^{\boot}$ and $C_{Q,\xi}$ are defined in \eqref{def:M_11_boot}, \eqref{def:M_21_boot}, \eqref{eq:const_C_Q_xi_def} respectively.
+The first set ensures  that $\Sigma_n^\boot$ concentrates around $\Sigma_n$, while the second set guarantees that the remainder term $D^\boot$ is small.
+
+ Therefore applying  \Cref{GAR bootstrap_main}  (see the proof in \ref{subsec:GAR in the bootstrap world}) and \Cref{lambda min boot}  we get that on the set $\Omega_0\cap \Omega_1$ with $\PP(\Omega_0\cap \Omega_1)\geq 1-2/n$, it holds
+\begin{equation}
+\sup_{B \in \Conv(\rset^d)}|\PPb( \sqrt n   (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B) - \PPb(\{\Sigma_n^\boot\}^{1/2}Y^\boot \in B)| \leq  \frac{M_{3,1}^\boot}{\sqrt{n}}  +  \frac{M_{3,2}^\boot  \log n}{n^{\gamma-1/2}}  + \frac{M_{3,3}^\boot \log^{3/2} n}{n^{\gamma/2}} \eqsp,
+\end{equation}
+where $\{M_{3,i}^\boot\}_{i=1}^3$ are defined in equation \eqref{M_3i boot def}. 
+
+To complete the proof, we need to bound the convex distance between the two Gaussians.
+By \Cref{lem:bound_Q_i_and_Sigma_n}, we have $\|\Sigma_n^{-1/2}\| \le C_{\Sigma}$. Hence,  due to Lemma \ref{lem:matrix_bernstein},  on the set $\Omega_1$ with $\PP(\Omega_1)\geq 1-1/n$ we have 
+\begin{equation}
+\trace \{ (\Sigma_n^{-1/2} \Sigma_n^\boot \Sigma_n^{-1/2} - I_p)^2 \}\leq d \norm{(\Sigma_n^{-1/2} \Sigma_n^\boot \Sigma_n^{-1/2} - I_p)^2}^2 \leq dC_\Sigma^2\norm{\Sigma_n^\boot-\Sigma_n}^2 \leq \delta^2 \eqsp.
+\end{equation}
+ where we have  set 
+$$
+\delta = \frac{10C_{Q,\xi} C_\Sigma^2 \sqrt{d \log(2d n)}}{3\sqrt{n}}
+$$
+Applying Lemma \ref{Pinsker} with probability at least $1-1/n$ we get
+$$
+T_3 \le \frac{5C_{Q,\xi} C_\Sigma^2 \sqrt{d \log(2d n)}}{\sqrt{n}} \eqsp.
+$$
+
+Collecting previous bounds and using triangle inequality we get that on the set $\Omega_0\cap \Omega_1$ with $\PP(\Omega_0\cap \Omega_1)\geq 1-2/n$, it holds:
+\begin{multline}
+  \sup_{B \in \Conv(\rset^{d})} |\PPb(\sqrt n (\bar{\theta}_{n}^\boot - \bar{\theta}_n) \in B ) - \PP(\sqrt n (\bar{\theta}_n - \thetas) \in B)| \le   \frac{\ConstC_1 \sqrt{\log n}}{n^{1/2}} + \frac{\ConstC_2 \log n}{n^{\gamma - 1/2} } +  \frac{\ConstC_3 \log^{3/2} n}{n^{\gamma/2}} \eqsp, 
+\end{multline}
+where 
+\begin{align}
+\label{eq: bootsrap constants def}
+    \ConstC_{1} = \ConstC_4 + M_{3,1}^\boot + 5C_{Q,\xi} C_\Sigma^2 \sqrt{d \log(2d)}, \quad \ConstC_{2} = \ConstC_5 + M_{3,2}^\boot, \quad \ConstC_{3} =  \ConstC_{6} + M_{3,3}^\boot. 
+\end{align}
+
+\subsection{Matrix Bernstein inequality for $
+\Sigma_n^\boot$ and Gaussian comparison}
+
+\begin{lemma}
+\label{lem:matrix_bernstein}
+Under assumptions \Cref{ass:L-smooth}, \Cref{ass:bound_noise}, \Cref{ass:step_size_new_boot}, \Cref{ass:n_lower_bound},  there is a set $\Omega_1 \in \F_{n-1}$, such that $\PP(\Omega_1) \geq 1 - 1/n$ and on $\Omega_1$ it holds that
+\begin{equation}
+\norm{\Sigma_n^\boot - \Sigma_n} \leq \frac{10C_{Q,\xi}\sqrt{\log(2d n)}}{3\sqrt{n}}
+% \frac{4C_{Q,\xi}\log(2d n)}{3n} + \frac{2C_{Q,\xi}\sqrt{\log(2d n)}}{\sqrt{n}} \eqsp, 
+\end{equation}
+where the constant $C_{Q,\xi}$ is given by
+\begin{equation}
+\label{eq:const_C_Q_xi_def}
+C_{Q,\xi} := C_{Q}^2(C_{1,\xi}^2 + \lambda_{\max}(\Sigma_{\xi}))\eqsp,
+\end{equation}
+and $C_{1,\xi}$, $C_{Q}$ are defined in \Cref{ass:bound_noise} and Lemma \ref{lem:bound_Q_i_and_Sigma_n}, respectively.
+
+\end{lemma}
+\begin{proof}
+Note that 
+\[
+\Sigma_n^\boot - \Sigma_n = \frac{1}{n} \sum_{i=1}^{n-1} Q_i(\eta(\xi_i)\eta(\xi_i)^\top-\Sigma_{\xi})Q_i^\top\eqsp.
+\]
+For simplicity we denote $A_i = Q_i(\eta(\xi_i)\eta(\xi_i)^\top-\Sigma_{\xi})Q_i^\top$. Note that for any $i \in \{1, \ldots n-1\}$ it holds that 
+\begin{equation}
+\PE[A_i] = 0 \eqsp, \quad \norm{A_i} \leq C_{Q,\xi}\eqsp, \quad \norm{\sum_{i=1}^{n-1}\PE[A_iA_i^\top]}\leq nC_{Q,\xi}^2\eqsp.
+\end{equation}
+Then, using matrix Bernstein inequality \cite[Chapter 6]{tropp2015introduction}, we obtain 
+\begin{equation}
+\PP\left(\frac{1}{n}\norm{\sum_{i=1}^{n-1}A_i}\geq t\right)\leq 2d\exp\biggl\{\frac{-t^2n^2/2}{nC_{Q,\xi}^2 + nC_{Q,\xi}t/3}\biggr\} \eqsp.
+    \end{equation}
+    Taking $t_\delta = \frac{4C_{Q,\xi}\log(2d/\delta)}{3n} + \frac{2C_{Q,\xi}\sqrt{\log(2d/\delta)}}{\sqrt{n}}$, we obtain that with probability at least  $1-\delta$, it holds 
+    \begin{equation}
+    \frac{1}{n}\norm{\sum_{i=1}^{n-1}A_i}\leq t_\delta\eqsp.
+    \end{equation}
+Setting $\delta = 1/n$ and applying \Cref{ass:n_lower_bound} completes the proof.
+\end{proof}
+
+\begin{corollary}
+\label{lambda min boot}
+Under assumptions \Cref{ass:L-smooth}, \Cref{ass:bound_noise}, \Cref{ass:step_size_new_boot}, \Cref{ass:n_lower_bound}, on $\Omega_1$ it holds that 
+\begin{equation}
+    \lambda_{\min}(\Sigma_n^\boot) \geq \frac{1}{2 C_\Sigma^2} \eqsp. 
+\end{equation}
+\end{corollary}
+\begin{proof}
+Using eigenvalue stability (Lidski's) inequality, we obtain 
+\begin{equation}
+    \lambda_{\min}(\Sigma_n^\boot) \geq \lambda_{\min}(\Sigma_n)-\norm{\Sigma_n-\Sigma_n^\boot}\eqsp.
+\end{equation}
+Note that on $\Omega_1$, we have 
+\begin{equation}
+    \norm{\Sigma_n-\Sigma_n^\boot} \leq  \frac{10C_{Q,\xi}\sqrt{\log(2d n)}}{3\sqrt{n}} \leq \frac{1}{2C_\Sigma^2}\eqsp,
+\end{equation}
+where in the last inequality we use \Cref{ass:n_lower_bound}.
+\end{proof}
+
+% \begin{lemma}
+% \label{lem: gaussion comparison boot and real} Under assumptions \Cref{ass:L-smooth}, \Cref{ass:bound_noise}, \Cref{ass:step_size_new_boot}, \Cref{ass:n_lower_bound}. Then on $\Omega_1$, it holds that
+% $$
+% \kolmogorov(\{\Sigma_n^\boot\}^{1/2} \eta^\boot, \Sigma_n^{1/2}\eta) \le \frac{5C_{Q,\xi} C_\Sigma^2 \sqrt{d \log(2d n)}}{\sqrt{n}} \eqsp.
+% $$
+% \end{lemma}
+% \begin{proof}
+% By Lemma \ref{lem:bound_Q_i_and_Sigma_n}, $\|\Sigma_n^{-1/2}\| \le C_{\Sigma}$. Hence,  due to Lemma \ref{lem:matrix_bernstein}, we have 
+% \begin{equation}
+% \trace \{ (\Sigma_n^{-1/2} \Sigma_n^\boot \Sigma_n^{-1/2} - I_p)^2 \}\leq d \norm{(\Sigma_n^{-1/2} \Sigma_n^\boot \Sigma_n^{-1/2} - I_p)^2}^2 \leq dC_\Sigma^2\norm{\Sigma_n^\boot-\Sigma_n}^2 \leq \delta^2 \eqsp.
+% \end{equation}
+%  where we have  set 
+% $$
+% \delta = \frac{10C_{Q,\xi} C_\Sigma^2 \sqrt{d \log(2d n)}}{3\sqrt{n}}
+% $$
+% We finish the proof applying Lemma \ref{Pinsker}.
+% \end{proof}
+
+\subsection{Example of distribution satisfying \Cref{ass:bound_bootstap_weights}}
+\label{sec:example_distribution}
+To construct examples of distributions satisfying the above assumption, one can use the beta distribution, which is defined on \([0, 1]\), and then shift and scale it. Set \( W = a + bX \)  where \( X \sim \text{Beta}(\alpha, \beta) \) and \(a,b>0.\) We have \( \mathbb{E}[X] = \frac{\alpha}{\alpha + \beta}, \)  \( \text{Var}(X) = \frac{\alpha \beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)} \) and \(a\leq W\leq a+b \) a.s.  By solving (for \( a \) and \( b \)) the equations \( \mathbb{E}[W] = a + b\mathbb{E}[X] = 1 \) and \( \text{Var}(W) = b^2\text{Var}(X) = 1, \) we derive \(b=1/\sqrt{\text{Var}(X)}\) and \(a=1-\mathbb{E}[X]/\sqrt{\text{Var}(X)}.\) Note that $a>0$ provided $\alpha+\beta+1<\beta/\alpha$.
+
+
+
+
+ 
+
+

@@ -1,0 +1,84 @@
+In the following computations we provide a lower bound on the quantity $\bigl| \frac{1}{n}\sum_{j=1}^{n-1}Q_{j}^2 - 1 \bigr|$, provided that the number of observations $n$ is large enough. For simplicity in this bound we consider $k_0 = 1$. We first note that 
+\begin{align}
+\frac{1}{n}\sum_{j=1}^{n-1}Q_{j}^2 - 1 = \frac{1}{n}\sum_{j=1}^{n-1}(Q_j - 1)(Q_j + 1) - \frac{1}{n} = \frac{T_1}{n} + \frac{T_2}{n}\eqsp, 
+\end{align}
+where 
+\[
+T_1 = \sum_{j=1}^{n-1}(Q_j - 1)^2\eqsp, \quad T_2 = - 2\sum_{j=1}^{n-1}(Q_j - 1) - 1\eqsp,
+\]
+and treat the terms $T_1$ and $T_2$ separately. Using the identity \eqref{repr:sumqtminusa}, we get, since $G = 1$, that 
+\[
+\sum_{j=1}^{n-1}(Q_j - 1) = -\sum_{j=1}^{n-1}\prod_{\ell=1}^{j}(1 - \alpha_{\ell})\eqsp.
+\]
+Hence, with \Cref{lem:bound_sum_exponent}, 
+\[
+\bigl| \sum_{i=1}^{n-1}(Q_i - 1) \bigr| \leq \frac{C_{Q}}{c_0}\eqsp.
+\]
+ Hence, we can conclude that 
+ \[
+ |T_2| \leq \left(\frac{2C_{Q}}{c_0} + 1\right)\eqsp, 
+ \]
+ and proceed with $T_1$. Here we notice that, applying \eqref{repr:qtminusa}, 
+\[
+Q_i - 1 = S_i - \prod_{\ell=i}^{n-1}(1-\alpha_{\ell})\eqsp, \quad S_i = \sum_{j=i+1}^{n-1} (\alpha_i - \alpha_j) \prod_{\ell=i+1}^{j-1}(1 - \alpha_{\ell})\eqsp.
+\]
+Thus, the term $T_1$ can be represented as
+\begin{equation}
+\label{eq:lower_bound_decomposition}
+T_1 = \sum_{j=1}^{n-1}S_j^2 - 2 \sum_{j=1}^{n-1} S_j \prod_{\ell=j}^{n-1}(1-\alpha_{\ell}) + \sum_{j=1}^{n-1} \prod_{\ell=j}^{n-1} (1-\alpha_{\ell})^2\eqsp.
+\end{equation}
+Due to item (a) from \Cref{bound_G_S}, it holds that $|S_j| \leq C_{S} / (j+1)^{1-\gamma}$. Hence, similarly to  the proof of \Cref{lem:bound_kolmogorov_dist_sigma_n_sigma_infty} we can show that 
+\[
+\frac{1}{n} |\sum_{j=1}^{n-1}S_j^2|\leq C_s^2n^{2(\gamma-1)}/(2\gamma-1)\eqsp,
+\]
+and 
+\[
+\frac{1}{n} |\sum_{j=1}^{n-1} S_j \prod_{\ell=j}^{n-1}(1-\alpha_{\ell})| \leq C_S n^{2(\gamma-1)}/c_0\eqsp.
+\]
+Now, we proceed with the last term in \eqref{eq:lower_bound_decomposition}, and provide a lower bound on the last remaining component of $T_{1}$ in \eqref{eq:lower_bound_decomposition}, that is, 
+\[
+T_{3} = \sum_{j=1}^{n-1} \prod_{\ell=j}^{n-1} (1-\alpha_{\ell})^2\eqsp.
+\]
+Since $\alpha_j = \frac{c_0}{(1+j)^{\gamma}}$, we get, using an elementary inequality $1 - x \geq \exp\{-2x\}$, valid for $0 \leq x \leq 1/2$, we get that 
+\begin{align}
+\sum_{j=1}^{n-1} \prod_{\ell=j}^{n-1} (1-\alpha_{\ell})^2 &\geq \sum_{j=1}^{n-1} \exp\biggl\{ - \sum_{\ell=j}^{n-1}\frac{4c_0}{(1 + \ell)^{\gamma}} \biggr\} \\
+&\geq \sum_{j=1}^{n-1} \exp\biggl\{ - \frac{4c_0}{1-\gamma}(n^{1-\gamma} - j^{1-\gamma}) \biggr\} \\
+&=\exp\biggl\{ - \frac{4c_0}{1-\gamma}n^{1-\gamma}\biggr\}\sum_{j=1}^{n-1} \exp\biggl\{ \frac{4c_0}{1-\gamma} j^{1-\gamma} \biggr\}
+\end{align}
+Now we get that 
+\begin{align}
+\sum_{j=1}^{n-1} \exp\biggl\{ \frac{4c_0}{1-\gamma} j^{1-\gamma} \biggr\} 
+&\geq \int_{0}^{n - 1} \exp\biggl\{ \frac{4c_0}{1 - \gamma} y^{1 - \gamma} \biggr\} \, \rmd y \\
+&= (n-1) \int_{0}^{1}\exp\biggl\{ \frac{4c_0}{1 - \gamma} ((n-1)z)^{1 - \gamma} \biggr\} \,\rmd z\eqsp.
+\end{align}
+ Now we proceed with Laplace approximation (see e.g. \citep{fedoryuk1977metod} or \citep{olver1997asymptotics}) for the inner integral: 
+\begin{align}
+    \int_{0}^{1}\exp\biggl\{ \frac{4c_0}{1 - \gamma} ((n-1)z)^{1 - \gamma} \biggr\} \,\rmd z = \exp\biggl\{ \frac{4c_0}{1 - \gamma} (n-1)^{1 - \gamma} \biggr\}\frac{(n-1)^{\gamma-1}}{4c_0}\bigl[1 + \mathcal{O}(n^{\gamma-1})\bigr]
+\end{align}
+Since $n^{1-\gamma}-(n-1)^{1-\gamma} \leq 1$ and $\frac{n-1}{n}\geq 1/2$ for $n \geq 2$, we get 
+\begin{align}
+    \frac{1}{n}\sum_{j=1}^{n-1} \prod_{\ell=j}^{n-1} (1-\alpha_{\ell})^2 \geq \frac{1}{4c_0} \exp\biggl\{-\frac{8c_0}{1-\gamma}\biggr\}\frac{1}{(n-1)^{1-\gamma}} + \mathcal{O}(n^{2(\gamma-1)})\eqsp.
+\end{align}
+Hence, we conclude that for $n$ large enough, 
+\[
+|\sigma^2_{n,\gamma} - 1| > \frac{C_1(\gamma,c_0)}{n^{1-\gamma}}\eqsp,
+\]
+and the statement follows. To prove the second part, it remains to apply the lower bound on the total variation distance between Gaussian random vectors given in \citep[Theorem~1.1]{Devroye2018}.
+
+\subsection{Numerical demonstration}
+\label{sec:numerical_demonstartion}
+In order to illustrate numerically the tightness of bounds provided in \Cref{prop:lower_bounds}, we consider the following simple experiment. We consider the statistics
+\[
+|\sigma^2_{n,\gamma}-1| \cdot n^{1-\gamma}\eqsp, \quad n \in \{2^{10}, \ldots, 2^{27}\}\eqsp.
+\]
+We illustrate numerically the tightness of our bound in the Figure \ref{fig:results-expe} below by calculating 
+\[
+n^{1-\gamma} \cdot |\sigma^2_{n,\gamma}-1|
+\]
+for different values of $\gamma \in \{0.5,\ldots,0.9\}$ and $n$. Here we fix the values of parameter $k_0 = 1$ and $c_0 = 1$. Code to reproduce the plot is provided in \url{https://anonymous.4open.science/r/gaussian_approximation_sgd-DBDD/}. 
+\begin{figure}
+\centering
+\includegraphics[width=0.9\linewidth]{kolmogorov_dist_rescaled.png}
+\caption{Numerical verification of the lower bound given in \Cref{prop:lower_bounds}}
+\label{fig:results-expe}
+\end{figure}

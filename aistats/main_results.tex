@@ -1,0 +1,284 @@
+% MAIN RESULTS -- replacement for the corresponding section of the manuscript.
+% This is an input file, not a standalone document.  It deliberately retains
+% the original notation macros and does not redefine them.  Use the original
+% header.tex and def.tex.  Include appendix.tex after \appendix.
+%
+% Mathematical scope: the displayed uniform-geometric-ergodicity assumption
+% is used, not the undeveloped V-geometric alternative in the draft.
+% The moment-dependent step-size restriction is stated in Theorem thm:moments.
+
+\section{MAIN RESULTS}
+\label{sec:main_results}
+
+We consider the stochastic approximation recursion
+\begin{equation}
+\label{eq:sgd_recursion_main_results}
+    \theta_{t+1}=\theta_t-\alpha_t F(\theta_t,z_t),
+    \qquad t\geq 0,
+\end{equation}
+where $\theta_0\in\rset^d$ is deterministic and
+$F:\rset^d\times\Zset\to\rset^d$ is jointly measurable.
+The observations form a time-homogeneous Markov chain with transition
+kernel $\MKQ$ and an arbitrary initial distribution.  The transition kernel
+does not depend on the iterates.  We use the same symbol $F(\theta)$ for
+the stationary mean of the oracle, as specified in
+\Cref{assum:oracle}.  Throughout, $\|\cdot\|$ denotes the Euclidean norm.
+
+\paragraph{Assumptions.}
+We impose the following conditions on the oracle, its mean, the observation
+process, and the step sizes.
+
+\begin{assum}
+\label{assum:lipschitzness}
+The operator $F(\,\cdot,z)$ is $L$-Lipschitz, uniformly in $z$: for every
+$\theta,\theta'\in\rset^d$ and $z\in\Zset$,
+\begin{equation}
+    \|F(\theta,z)-F(\theta',z)\|
+    \leq L\|\theta-\theta'\|.
+\end{equation}
+\end{assum}
+
+\begin{assum}
+\label{assum:strong_convex}
+The operator $F(\cdot)$ is $\mu$-strongly monotone at $\theta^\star$:
+for every $\theta\in\rset^d$,
+\begin{equation}
+    \langle F(\theta)-F(\theta^\star),\theta-\theta^\star\rangle
+    \geq \mu\|\theta-\theta^\star\|^2,
+    \qquad \mu>0.
+\end{equation}
+\end{assum}
+
+\begin{assum}
+\label{assum:boundneses_at_star}
+The oracle is bounded at $\theta^\star$: there exists $\sigma_\star\geq 0$
+such that
+\begin{equation}
+    \sup_{z\in\Zset}\|F(\theta^\star,z)\|\leq\sigma_\star.
+\end{equation}
+\end{assum}
+
+\begin{assum}
+\label{assum:UGE}
+The chain takes values in a Polish space $(\Zset,\Zsigma)$ and its kernel
+$\MKQ$ has a unique invariant probability distribution $\pi$.  There exists
+an integer $\taumix\geq 1$ such that, for every integer $t\geq 0$,
+\begin{equation}
+    \sup_{z\in\Zset}
+    d_{\operatorname{tv}}\bigl(\MKQ^t(\,\cdot\mid z),\pi\bigr)
+    \leq (1/4)^{\lfloor t/\taumix\rfloor}.
+\end{equation}
+Here $d_{\operatorname{tv}}(\nu,\nu')
+=\sup_{A\in\Zsigma}|\nu(A)-\nu'(A)|$.
+\end{assum}
+
+\begin{assum}
+\label{assum:oracle}
+The equation $F(\theta)=0$ has a unique solution $\theta^\star$.
+The oracle is unbiased under the invariant distribution:
+\begin{equation}
+    F(\theta)=\PE_{z\sim\pi}[F(\theta,z)],
+    \qquad \theta\in\rset^d.
+\end{equation}
+\end{assum}
+
+\begin{assum}
+\label{assum:steps}
+The step sizes are
+\begin{equation}
+    \alpha_k=\frac{c_0}{(k+k_0)^\omega},
+    \qquad k\geq 0,
+\end{equation}
+where $c_0>0$, $\omega\in(1/2,1)$, and $k_0\geq 1$ is an integer satisfying
+\begin{equation}
+\label{eq:k_0_lower_bound}
+    k_0^{1-\omega}\geq\frac{32}{\mu c_0},
+    \qquad
+    \alpha_0\leq\frac{\mu}{2L^2}.
+\end{equation}
+The additional restriction needed for a given moment order is stated
+explicitly in \Cref{thm:moments}.
+\end{assum}
+
+\paragraph{Discussion of assumptions.}
+The assumptions do not require each realization $F(\,\cdot,z)$ to be
+monotone, nor do they require $F$ to be a gradient.  Only monotonicity of
+the mean operator at its root is used.  By
+\Cref{assum:lipschitzness,assum:oracle}, the mean operator is itself
+$L$-Lipschitz, and hence $\mu\leq L$.  In particular,
+\eqref{eq:k_0_lower_bound} implies $\mu\alpha_0\leq 1/2$.
+The oracle need not be uniformly bounded away from $\theta^\star$;
+its magnitude may grow linearly with the current error.
+Stationary unbiasedness does not imply conditional unbiasedness along
+the recursion, which is why a Poisson decomposition is needed below.
+
+\subsection{Moment bounds}
+
+Set $\Delta_t=\theta_t-\theta^\star$.  Equation
+\eqref{eq:sgd_recursion_main_results} can be written as
+\begin{equation}
+    \Delta_{t+1}=\Delta_t-\alpha_tF(\theta_t)-\alpha_t\xi_t,
+\end{equation}
+where
+\begin{align}
+\label{eq:xi_t_definition}
+    \xi_t
+    &=F(\theta_t,z_t)-F(\theta_t)\notag\\
+    &=F(\theta^\star,z_t)
+      +\{F(\theta_t,z_t)-F(\theta^\star,z_t)\}\notag\\
+    &\quad+\{F(\theta^\star)-F(\theta_t)\}.
+\end{align}
+The last equality uses $F(\theta^\star)=0$.
+
+\begin{lemma}
+\label{lem:xi_t_bound}
+Under \Cref{assum:lipschitzness,assum:boundneses_at_star,assum:oracle},
+\begin{equation}
+    \|\xi_t\|^2\leq\Cxi(1+\|\Delta_t\|^2),
+    \qquad
+    \Cxi=3\sigma_\star^2\vee 6L^2.
+\end{equation}
+\end{lemma}
+
+Define
+\begin{equation}
+\label{eq:gprod_definition}
+    \gprod{m}{n}=\prod_{j=m}^{n}(1-\mu\alpha_j),
+\end{equation}
+with the convention that an empty product equals $1$.
+We use the Poisson equation to decompose the noise as
+$\xi_t=\xi_t^{(0)}+\xi_t^{(1)}$.  With respect to
+$\mathcal F_t=\sigma(z_0,\ldots,z_t)$,
+$\xi_t^{(0)}$ is $\mathcal F_{t+1}$-measurable and satisfies
+$\PE[\xi_t^{(0)}\mid\mathcal F_t]=0$.
+The other component is a telescoping residual.  The exact definitions
+and their justification are given in \eqref{eq:xi_1_2_definitions}.
+
+\begin{lemma}
+\label{lem:square_error_rec}
+Under \Crefrange{assum:lipschitzness}{assum:steps},
+for every $t\geq 0$,
+\begin{align}
+\label{eq:square_error_recursion}
+    \|\Delta_{t+1}\|^2
+    &\leq\alpha_t\left(
+        \frac{4\sigma_\star^2}{\mu}
+        +\frac{\|\Delta_0\|^2}{\alpha_0}\right)\notag\\
+    &\quad-2\sum_{j=0}^{t}\alpha_j\gprod{j+1}{t}
+       \langle\Delta_j,\xi_j^{(0)}+\xi_j^{(1)}\rangle.
+\end{align}
+\end{lemma}
+
+For $p\geq 2$, retain the following notation for the error moments:
+\begin{equation}
+\label{eq:moment_definition}
+    \moment{t}{p}
+    =\PE^{2/p}[\|\Delta_t\|^{2p}]
+    =\left(\PE^{1/(2p)}[\|\Delta_t\|^{2p}]\right)^4.
+\end{equation}
+Thus $\moment{t}{p}$ is the fourth power of an $L^{2p}$ norm,
+not the unnormalized $2p$-th moment.  This choice closes the recursion
+obtained by taking the squared $L^p$ norm of
+\eqref{eq:square_error_recursion}.
+
+The constants in our bounds are explicit.  First, put
+\begin{equation}
+\label{eq:Com_definition}
+    \Com=\sum_{j=0}^{\infty}\alpha_j^2
+    \leq c_0^2\left(k_0^{-2\omega}
+             +\frac{k_0^{1-2\omega}}{2\omega-1}\right).
+\end{equation}
+Define
+\begin{align}
+\label{eq:C_i_definitions}
+    C_0&=6\|\Delta_0\|^4,\notag\\
+    C_1&=\frac{96\sigma_\star^4
+        +384(8\taumix/3)^2\Cxi\sigma_\star^2}{\mu^2},\notag\\
+    C_2&=256(8\taumix/3)^2\Cxi
+        \bigl[1+(L^2+\sigma_\star^2)\Com\bigr],
+\end{align}
+and
+\begin{equation}
+\label{eq:Cmoment_definition}
+    \Cmoment
+    =\frac{C_0}{\alpha_0^2}
+       \vee C_1
+       \vee\left(\frac{16C_2}{\mu}\right)^2.
+\end{equation}
+These constants do not depend on $t$ or $p$; their numerical factors
+are not optimized.
+
+\begin{theorem}
+\label{thm:moments}
+Suppose that \Crefrange{assum:lipschitzness}{assum:steps} hold.
+For every real $p\geq 2$ satisfying
+\begin{equation}
+\label{eq:moment_stepsize_restriction}
+    p^2C_2\alpha_0\leq\frac{\mu}{16},
+\end{equation}
+and every integer $t\geq 0$,
+\begin{equation}
+\label{eq:main_moment_bound}
+    \moment{t+1}{p}\leq\Cmoment p^4\alpha_t^2.
+\end{equation}
+In particular,
+\begin{equation}
+    \PE^{1/(2p)}[\|\theta_{t+1}-\theta^\star\|^{2p}]
+    \leq\Cmoment^{1/4}p\sqrt{\alpha_t}.
+\end{equation}
+\end{theorem}
+
+For a fixed step-size sequence, the theorem applies simultaneously to
+all $p\geq 2$ satisfying \eqref{eq:moment_stepsize_restriction};
+it does not assert this bound for arbitrarily large $p$ with the same
+initial step size.  Conversely, any prescribed finite moment order
+can be accommodated by increasing $k_0$.
+Indeed, \eqref{eq:Com_definition} implies
+$\Com\leq c_0^2\{1+(2\omega-1)^{-1}\}$ uniformly over $k_0\geq 1$,
+so $C_2$ remains bounded while $\alpha_0\to 0$ as $k_0\to\infty$.
+For every admissible $p$, Markov's inequality also gives
+\begin{equation}
+\label{eq:moment_tail_bound}
+    \mathbb P\!\left(
+       \|\theta_{t+1}-\theta^\star\|
+       \geq e\Cmoment^{1/4}p\sqrt{\alpha_t}\right)
+    \leq e^{-2p}.
+\end{equation}
+
+\paragraph{Proof sketch.}
+Apply Minkowski's inequality to
+\Cref{lem:square_error_rec}, and then square the resulting $L^p$ bound.
+The martingale estimate in \Cref{lem:xi_0_bound} and the discrete
+integration-by-parts estimate in \Cref{lem:xi_1_bound} yield
+\begin{align}
+\label{eq:closed_moment_recursion}
+    \moment{t+1}{p}
+    &\leq C_0(\alpha_t/\alpha_0)^2+C_1\alpha_t^2\notag\\
+    &\quad+p^2C_2\sum_{j=0}^{t}\alpha_j^2\gprod{j+1}{t}^2
+        \left(\sqrt{\moment{j}{p}}+\moment{j}{p}\right).
+\end{align}
+The same order $2p$ occurs throughout; no estimate at a higher moment
+order is needed to close this recursion.
+
+We prove the slightly stronger induction statement
+$\moment{j}{p}\leq\Cmoment p^4\alpha_j^2$ for all $j\geq 0$.
+The base case follows from \eqref{eq:C_i_definitions} and
+\eqref{eq:Cmoment_definition}.  If the statement holds for $j\leq t$,
+\Cref{lem:rate_of_convergence} gives
+\begin{align}
+\label{eq:induction_sketch}
+    \moment{t+1}{p}
+    &\leq\alpha_t^2\left(
+        \frac{C_0}{\alpha_0^2}+C_1\right)\notag\\
+    &\quad+\frac{2p^4C_2\sqrt{\Cmoment}}{\mu}\alpha_t^2
+        +\frac{2p^6C_2\Cmoment}{\mu}\alpha_t^3\notag\\
+    &\leq\tfrac12\Cmoment p^4\alpha_t^2
+     \leq\Cmoment p^4\alpha_{t+1}^2.
+\end{align}
+The first inequality on the final line uses
+\eqref{eq:Cmoment_definition} and
+\eqref{eq:moment_stepsize_restriction}; the second uses
+\Cref{lem:alpha_delta}.  Keeping $\alpha_{t+1}$ in the induction
+statement avoids an index mismatch between the hypothesis and the
+conclusion.  The complete argument is given in
+\Cref{sec:proof_of_moments,lem:union_recursion}.

@@ -1,0 +1,61 @@
+\documentclass[12pt]{colt2025} %% Anonymized submission
+\usepackage{times}
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % define colors in text
+\usepackage{xspace}         % fix spacing around commands
+\usepackage{wrapfig}
+
+%\input{header}
+%\input{def}
+
+\def\thetas{\theta^\star}
+\newcommand{\ConstC}{\operatorname{C}}
+\newcommand{\eqsp}{\;}
+\newcommand{\PE}{\mathbb{E}}
+\newcommand{\Id}{\mathrm{I}}
+\def\rset{\mathbb{R}}
+\def\boot{\mathsf{b}}
+
+\newcommand{\ROne}{\textcolor{magenta}{R1}}
+\newcommand{\RTwo}{\textcolor{red}{R2}}
+\newcommand{\RThree}{\textcolor{blue}{R3}}
+
+\begin{document}
+\title{} 
+We thank all reviewers for their valuable feedback. We address the questions raised below. \\
+\textbf{[\ROne]. The dimension dependence is not carefully characterized...} We agree with the referee that the dimension dependence is important. In the revision, we will provide an explicit characterization of dimension dependence in our constants. In particular, if $\sigma_p$ from \textbf{A2} satisfy$\sigma_p \leq c^{\prime} \sqrt{d}$, $p \in \{2,4\}$, and $\|\theta_0-\thetas\| \leq c^{\prime} \sqrt{d}$, we can write the following version of Theorem 1:
+\vspace{-2mm}
+\begin{equation}
+\label{eq:kolmogorov_bound}
+\textstyle 
+\mathsf{d}_{\mathsf{C}}(\sqrt{n} \Sigma_{n}^{-1/2}(\bar\theta_n -\thetas), Y) \leq d^2 \ConstC_1^{\prime}/\sqrt{n} + d^{3/2} \ConstC_2^{\prime}/n^{\gamma - 1/2} + d^{3/2} \ConstC_3^{\prime}/n^{\gamma/2}\eqsp,
+\end{equation}
+where $\ConstC_1^{\prime}, \ConstC_2^{\prime}$ and $\ConstC_3^{\prime}$ are dimension-free. We emphasize that the improvement over dimension dependence in plug-in estimators (see \cite{chen2020aos}, where the estimator $\hat{\Sigma}_n$ of $\Sigma_{\infty}$ is constructed such that $\PE\|\hat{\Sigma}_n -\Sigma_{\infty}\| \lesssim d^{2}/n^{\gamma/2} + d^3/n^{\gamma}$). The term $d^2/\sqrt{n}$ in \eqref{eq:kolmogorov_bound} is nearly optimal. In fact, \cite{bentkus2004} states that for $X_1,\ldots,X_n$  i.i.d. $d-$dimensional random vectors with $\PE[X] = 0$ and $\PE[X X^{\top}] = \Id_{d}$, it holds that $\mathsf{d}_{\mathsf{C}}(\sum_{i=1}^{n}X_i/\sqrt{n}, Y) \leq c d^{1/4} \PE[\|X_1\|^3]/\sqrt{n}$, where the power $d^{1/4}$ is the best known. This implies a scaling of the r.h.s. in \eqref{eq:kolmogorov_bound} at least as $d^{7/4}/\sqrt{n}$.\par 
+\noindent \textbf{[\RTwo]. The core components of the proof was already contained in past work.} We respectfully disagree with this statement. While our proof builds on the linearization in \cite{shao2022berry}, both in Theorem $1$ and $3$, \cite{shao2022berry} operates only with the $4$-th moment bound, while for our bootstrap validity proof it is crucial to control the $p$th moments of the SGD error $\theta_k - \thetas$ as well as its bootstrap counterpart $\theta_k^{\boot} - \thetas$ and to choose $p \simeq \log{n}$. The latter requires obtaining the error bounds with explicit scaling in $p$, which is not trivial, especially when working with the bootstrap iterates $\theta_k^{\boot} - \thetas$. In fact, the classical proofs in the stochastic approximation require that the step sizes $\alpha_k$ are monotonically decreasing, while this is no longer the case when analyzing $\theta_k^{\boot} - \thetas$. We agree that the proof of Berry-Esseen bounds for non-limiting quantities such as $\Sigma_n$ is not new in the literature, but this is, as far as we know, the first application of this argument for SGD algorithms in the bootstrap context. We note that our setting is very different from the one from \cite[Theorem 3.11]{shao1995jackknife}, where the subsampling bootstrap with i.i.d. observations was considered. The original paper \cite{JMLR:v19:17-370} only provided asymptotic guarantees for the multiplier bootstrap by approximations with $\Sigma_{\infty}$. At the same time, one of the most important contributions of our work is to show that the multiplier bootstrap method can achieve approximation rates of order up to $1/\sqrt{n}$. At the same time, it is possible to show that centering with $N(0,\Sigma_\infty)$ does not allow such rates, see the answer to the question about lower bounds below. This can be seen as the main difference between the plug-in methods for constructing CIs and the multiplier bootstrap, since bootstrap can bypass the approximations with $\Sigma_\infty$, see also the related discussion in the paper after Theorem 3. \par
+\noindent\textbf{[\RTwo]. Lower bounds in Theorem 2} It is possible to show that the term $1/n^{1-\gamma}$ in the r.h.s. of Theorem $2$ is tight, i.e. there exists an instance of the optimization problem where $\mathsf{d}_{\mathsf{C}}(\sqrt{n}(\bar\theta_n -\thetas), \Sigma_\infty^{1/2} Y) \geq c / n^{1-\gamma}$ for large values of $n$. This bound justifies the centering on $\Sigma_n$ (or at least the need to avoid $\Sigma_\infty$) in the bootstrap validity, since the best approximation rate is achieved when $\gamma \to 1$. We will include the proof in the revision and give a sketch here. Consider the problem
+\vspace{-2mm}
+\[
+\textstyle 
+f(\theta) = \theta^2/2 \to \min_{\theta \in \rset},\eqsp \theta_0 = 0,\eqsp \text{with stochastic gradients } F(\theta,\xi) = \theta + \xi\eqsp, \xi \sim \mathcal{N}(0,1).
+\]
+In such case, $\thetas = 0$, and $\sqrt{n}(\bar\theta_{n} - \thetas) = -\frac{1}{\sqrt{n}}\sum_{j=1}^{n-1}Q_{j} \xi_{j}$, $Q_{j} = \alpha_{j}\sum_{k=j}^{n-1}\prod_{\ell=j+1}^{k}(1-\alpha_{\ell})$. Hence, $\sqrt{n}(\bar\theta_{n} - \thetas) \sim \mathcal{N}(0,\sigma^2_{n,\gamma})$ with $\sigma^2_{n,\gamma} = \frac{1}{n}\sum_{j=1}^{n-1}Q_{j}^2$, and $\sigma^2_{\infty} = 1$. Due to the Gaussian comparison inequality by \cite{Devroye2018}, it is enough to lower bound $\bigl| \frac{1}{n}\sum_{j=1}^{n-1}Q_{j}^2 - 1 \bigr|$. We can show that $\bigl| \frac{1}{n}\sum_{j=1}^{n-1}Q_{j}^2 - 1 \bigr| \geq c/n^{1-\gamma}$ for $\gamma \in (1/2,1)$, using the exact representations for $Q_j - 1$ provided in Lemma 11. We also illustrate numerically the tightness of our bound in the Figure \ref{fig:results-expe} below by calculating $n^{1-\gamma} \cdot |\sigma^2_{n,\gamma}-1|$ for different values of $\gamma \in \{0.5,\ldots,0.9\}$ and $n$.
+
+\begin{figure}[t!]
+\centering
+\subfigure{\includegraphics[width=0.9\linewidth]{kolmogorov_dist_rescaled.png}}%
+\vspace{-3mm}
+\label{fig:results-expe}
+\vspace{-3mm}
+\end{figure}
+
+%\bibliographystyle{apalike}
+%\bibliographystyle{abbrvnat}
+%\bibliographystyle{plainnat}% ready for submission
+\bibliography{references}
+
+\end{document}
