@@ -1,0 +1,204 @@
+\section{Verification of the applications}\label{sec:application-proofs}
+
+\subsection{Stochastic gradient descent}\label{sec:sgd-verification}
+
+\begin{proof}[Proof of \Cref{lem:sgd-application}]
+The envelope \eqref{eq:sgd-data-growth} and $V\geq1$ give
+\begin{align}\label{eq:sgd-integrability}
+ \E_\pi[Y^2]
+ &\leq b_p^2\pi\big(V^{1/(2p)}\big)<\infty,\notag\\
+ \E_\pi\|XY\|
+ &\leq B_xb_p\pi\big(V^{1/(4p)}\big)<\infty.
+\end{align}
+Thus the population loss is finite at every $\theta$. Expanding the
+quadratic in \eqref{eq:sgd-oracle} and using
+\eqref{eq:sgd-integrability} yields
+\begin{align}\label{eq:sgd-population-loss}
+ f(\theta)
+ &=\tfrac12\theta^\top
+       \big(\E_\pi[XX^\top]+\lambda_{\mathrm{reg}}I_d\big)\theta
+       -\theta^\top\E_\pi[XY]+\tfrac12\E_\pi[Y^2],\notag\\
+ \nabla f(\theta)=\bar F(\theta)
+ &=\big(\E_\pi[XX^\top]+\lambda_{\mathrm{reg}}I_d\big)\theta
+       -\E_\pi[XY].
+\end{align}
+The matrix in \eqref{eq:sgd-population-loss} is bounded below by
+$\lambda_{\mathrm{reg}}I_d$. It is invertible, so the minimizer exists,
+is unique, and is given by \eqref{eq:sgd-root}.
+
+For $\delta=\theta-\theta'$, the sample difference is a linear map of
+$\delta$. The feature bound gives
+\begin{align}\label{eq:sgd-lipschitz-check}
+ \|F(\theta,(x,y))-F(\theta',(x,y))\|
+ &=\|(xx^\top+\lambda_{\mathrm{reg}}I_d)\delta\|\notag\\
+ &\leq(\|x\|^2+\lambda_{\mathrm{reg}})\|\delta\|\notag\\
+ &\leq(B_x^2+\lambda_{\mathrm{reg}})\|\delta\|.
+\end{align}
+Subtracting the mean equation at the root in
+\eqref{eq:sgd-population-loss} gives the required monotonicity estimate:
+\begin{align}\label{eq:sgd-monotonicity-check}
+ \ip{\theta-\theta^\star}{\bar F(\theta)}
+ &=(\theta-\theta^\star)^\top
+   \big(\E_\pi[XX^\top]+\lambda_{\mathrm{reg}}I_d\big)
+   (\theta-\theta^\star)\notag\\
+ &\geq\lambda_{\mathrm{reg}}\|\theta-\theta^\star\|^2.
+\end{align}
+Finally, the root equation is needed only after integration; the sample
+oracle at $\theta^\star$ can be unbounded. Its growth is controlled by
+\begin{align}\label{eq:sgd-root-growth-check}
+ \|F(\theta^\star,(x,y))\|
+ &\leq(\|x\|^2+\lambda_{\mathrm{reg}})\|\theta^\star\|
+            +\|x\||y|\notag\\
+ &\leq(B_x^2+\lambda_{\mathrm{reg}})\|\theta^\star\|
+            +B_xb_pV(x,y)^{1/(4p)}\notag\\
+ &\leq\big((B_x^2+\lambda_{\mathrm{reg}})\|\theta^\star\|
+            +B_xb_p\big)V(x,y)^{1/(4p)}.
+\end{align}
+The last step uses $V\geq1$. Equations
+\eqref{eq:sgd-lipschitz-check}--\eqref{eq:sgd-root-growth-check}
+verify \Cref{ass:operator,ass:root} with
+\eqref{eq:sgd-parameters}. Applying \Cref{thm:moments} proves the
+claimed moment bounds.
+\end{proof}
+
+\subsection{Entropy-regularized Q-learning}\label{sec:q-verification}
+
+\begin{proof}[Proof of \Cref{lem:q-application}]
+We first verify that the invariant law used in the covariance
+condition agrees with the observation chain. Integrating
+\eqref{eq:q-observation-kernel} against \eqref{eq:q-invariant-law}
+replaces the first state by the previous next state. Invariance of
+$d_b$ under the behaviour state kernel gives
+\begin{equation}\label{eq:q-state-invariance}
+ \int_{\mathsf S}d_b(ds)
+ \sum_{a\in\mathsf A}\pi_b(a\mid s)P(B\mid s,a)=d_b(B),
+ \qquad B\in\mathcal B(\mathsf S).
+\end{equation}
+The new state, action, and next state therefore again have law
+\eqref{eq:q-invariant-law}. This calculation also proves that the
+next-state marginal in all expectations under $\pi$ is $d_b$.
+It concerns the invariant distribution and does not require stationary
+initialization of the actual trajectory.
+
+The soft value is differentiable because the action set is finite.
+Differentiating \eqref{eq:q-soft-value} gives
+\begin{equation}\label{eq:q-soft-gradient}
+ \nabla_\theta v_\theta^\tau(s)
+ =\sum_{a\in\mathsf A}\pi_\theta^\tau(a\mid s)\phi(s,a),
+ \qquad \|\nabla_\theta v_\theta^\tau(s)\|\leq B_\phi.
+\end{equation}
+For $\delta=\theta-\theta'$, integration along the parameter segment
+then gives both the identity and the bound
+\begin{align}\label{eq:q-soft-difference}
+ v_\theta^\tau(s)-v_{\theta'}^\tau(s)
+ &=\int_0^1\sum_{a\in\mathsf A}
+       \pi_{\theta'+t\delta}^\tau(a\mid s)
+       \phi(s,a)^\top\delta\,dt,\notag\\
+ |v_\theta^\tau(s)-v_{\theta'}^\tau(s)|
+ &\leq B_\phi\|\delta\|.
+\end{align}
+Thus, directly from \eqref{eq:q-oracle},
+\begin{align}\label{eq:q-lipschitz-check}
+ \|F(\theta,(s,a,s'))-F(\theta',(s,a,s'))\|
+ &\leq\|\phi(s,a)\|
+  \big(|\phi(s,a)^\top\delta|
+       +\gamma|v_\theta^\tau(s')-v_{\theta'}^\tau(s')|\big)\notag\\
+ &\leq(1+\gamma)B_\phi^2\|\delta\|.
+\end{align}
+Moreover, $v_0^\tau(s)=\tau\log|\mathsf A|$, and the reward envelope
+implies
+\begin{equation}\label{eq:q-mean-integrability}
+ \E_\pi\|F(0,Z)\|
+ \leq B_\phi\big(r_p\pi(V^{1/(4p)})
+                      +\gamma\tau\log|\mathsf A|\big)<\infty.
+\end{equation}
+Equations \eqref{eq:q-lipschitz-check} and
+\eqref{eq:q-mean-integrability} ensure that $\bar F$ is well-defined
+on $\R^d$ and is $L$-Lipschitz with the value in
+\eqref{eq:q-parameters}.
+
+To prove strong monotonicity, we use the covariance condition to bound
+the next-state contribution in the soft Bellman target. Applying
+Jensen's inequality to the probability measure
+$dt\,\pi_{\theta'+t\delta}^\tau(da\mid s')$ in
+\eqref{eq:q-soft-difference} yields
+\begin{align}\label{eq:q-soft-square}
+ |v_\theta^\tau(s')-v_{\theta'}^\tau(s')|^2
+ &\leq\int_0^1\sum_{a\in\mathsf A}
+      \pi_{\theta'+t\delta}^\tau(a\mid s')
+      |\phi(s',a)^\top\delta|^2\,dt.
+\end{align}
+Integrating this estimate and using the next-state marginal identified
+in \eqref{eq:q-state-invariance}, we obtain
+\begin{align}\label{eq:q-soft-square-integrated}
+ \E_\pi|v_\theta^\tau(S')-v_{\theta'}^\tau(S')|^2
+ &\leq\int_0^1\delta^\top\Sigma_{\theta'+t\delta}\delta\,dt.
+\end{align}
+The bounded features justify these integrations. Subtracting the two
+mean oracle values cancels the reward, so that
+\begin{align}\label{eq:q-monotonicity-expansion}
+ \ip{\delta}{\bar F(\theta)-\bar F(\theta')}
+ &=\E_\pi\big[(\phi(S,A)^\top\delta)^2\big]\notag\\
+ &\quad-\gamma\E_\pi\big[
+       (\phi(S,A)^\top\delta)
+       (v_\theta^\tau(S')-v_{\theta'}^\tau(S'))\big].
+\end{align}
+Apply $2uv\leq u^2+v^2$ to the second term, with
+$u=\phi(S,A)^\top\delta$ and
+$v=\gamma(v_\theta^\tau(S')-v_{\theta'}^\tau(S'))$.
+Combining the result with \eqref{eq:q-soft-square-integrated} gives
+\begin{align}\label{eq:q-monotonicity-check}
+ \ip{\delta}{\bar F(\theta)-\bar F(\theta')}
+ &\geq\tfrac12\delta^\top\Sigma_b\delta
+       -\tfrac{\gamma^2}{2}
+         \E_\pi|v_\theta^\tau(S')-v_{\theta'}^\tau(S')|^2\notag\\
+ &\geq\tfrac12\int_0^1
+       \delta^\top(\Sigma_b-\gamma^2\Sigma_{\theta'+t\delta})
+       \delta\,dt\notag\\
+ &\geq\tfrac\kappa2\|\delta\|^2.
+\end{align}
+The last inequality is exactly
+\eqref{eq:q-covariance-dominance}, applied at each point of the segment.
+
+This global estimate also establishes existence of the root.
+Set $\mu=\kappa/2$ and keep $L$ as in \eqref{eq:q-parameters}.
+The Lipschitz and monotonicity estimates imply $0<\mu\leq L$.
+For any $\theta,\theta'$, expanding the square gives
+\begin{align}\label{eq:q-root-contraction}
+ &\big\|\theta-\mu L^{-2}\bar F(\theta)
+           -\theta'+\mu L^{-2}\bar F(\theta')\big\|^2\notag\\
+ &\quad=\|\delta\|^2
+      -2\mu L^{-2}\ip{\delta}{\bar F(\theta)-\bar F(\theta')}
+      +\mu^2L^{-4}\|\bar F(\theta)-\bar F(\theta')\|^2\notag\\
+ &\quad\leq(1-\mu^2/L^2)\|\delta\|^2.
+\end{align}
+The map $\theta\mapsto\theta-\mu L^{-2}\bar F(\theta)$ is therefore a
+contraction of the complete space $\R^d$. Its unique fixed point
+$\theta^\star$ satisfies $\bar F(\theta^\star)=0$.
+Taking $\theta'=\theta^\star$ in
+\eqref{eq:q-monotonicity-check} proves \eqref{eq:monotone}.
+
+It remains to check the unbounded oracle at this root. The
+log-sum-exp inequalities imply
+\begin{align}\label{eq:q-value-growth}
+ \max_{a\in\mathsf A}q_\theta(s,a)
+ &\leq v_\theta^\tau(s)
+ \leq\max_{a\in\mathsf A}q_\theta(s,a)+\tau\log|\mathsf A|,\notag\\
+ |v_\theta^\tau(s)|
+ &\leq B_\phi\|\theta\|+\tau\log|\mathsf A|.
+\end{align}
+Using this bound at $\theta^\star$, the reward envelope, and $V\geq1$,
+we obtain
+\begin{align}\label{eq:q-root-growth-check}
+ \|F(\theta^\star,(s,a,s'))\|
+ &\leq B_\phi\big((1+\gamma)B_\phi\|\theta^\star\|
+                 +r_p V(s,a,s')^{1/(4p)}
+                 +\gamma\tau\log|\mathsf A|\big)\notag\\
+ &\leq B_\phi\big((1+\gamma)B_\phi\|\theta^\star\|
+                 +r_p+\gamma\tau\log|\mathsf A|\big)
+                 V(s,a,s')^{1/(4p)}.
+\end{align}
+This is \Cref{ass:root} with \eqref{eq:q-parameters}. All the hypotheses
+of \Cref{thm:moments} have now been verified, so its two conclusions
+apply to the entropy-regularized Q-learning iterates.
+\end{proof}
