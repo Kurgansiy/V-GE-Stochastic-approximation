@@ -1,15 +1,14 @@
 \section{Proof of the moment bound}\label{sec:proof}
 Throughout the appendix, $p\geq2$ is fixed and $\eta=1/(4p)$.
-Every bound uses the constant attached to the lemma that establishes it.
-The constants are defined explicitly below and depend only on
+Constants denoted $C$ can change from line to line and depend only on
 $p,L,\mu,\sigma_p,C_V,\rho,\pi(V)$, never on $k,k_0,\theta_0$ or $\nu$.
-We first derive a drift inequality for the chain and a recursion for a
-mixed moment. These estimates will control the weights introduced by
-the Poisson decomposition.
+We collect them into one constant in \Cref{lem:closed}, and then specify
+sufficient step-size restrictions. No estimate below assumes the
+moment bound being proved.
 
 \subsection{Additional estimates}
 \begin{lemma}[An equivalent drift weight]\label{lem:drift}
-Under \Cref{ass:vge}, there are a measurable $W$, constants $c_W<\infty$, $\lambda\in(0,1)$
+There are a measurable $W$, constants $c_W<\infty$, $\lambda\in(0,1)$
 and $b>0$ such that
 \begin{equation}\label{eq:drift}
  V\leq W\leq c_WV,\qquad QW\leq\lambda W+b.
@@ -24,29 +23,24 @@ Then $\mathcal M\geq1$, $\sup_k\E W(Z_k)\leq\mathcal M$, and
  QW^s\leq\lambda^sW^s+b^s\leq(\lambda^s+b^s)W^s,
  \qquad 0<s\leq1.
 \end{equation}
-Moreover,
-\begin{equation}\label{eq:drift-constant}
- \mathcal M\leq C_{\ref{lem:drift}}(1+\nu(V)),\qquad
- C_{\ref{lem:drift}}=
- \max\left\{c_W,\frac b{1-\lambda}\right\}.
-\end{equation}
+Also $\mathcal M\leq C(1+\nu(V))$.
 \end{lemma}
 \begin{proof}
 Choose $\ell\geq1$ with $C_V\rho^\ell\leq1/2$ and set
 $\lambda=2^{-1/\ell}$. Assumption \eqref{eq:vge} applied to $V$
 gives $Q^\ell V\leq V/2+\pi(V)$. Define
-\begin{equation}\label{eq:drift-weight-construction}
+\[
  W=\sum_{i=0}^{\ell-1}\lambda^{-i}Q^iV,
  \qquad b=\lambda^{1-\ell}\pi(V).
-\end{equation}
+\]
 The first summand is $V$. Furthermore,
 $Q^iV\leq\pi(V)+C_V\rho^iV$, whence $W\leq c_WV$ for
 $c_W=\sum_{i=0}^{\ell-1}\lambda^{-i}(\pi(V)+C_V\rho^i)$.
 Cancellation gives
-\begin{equation}\label{eq:drift-weight-calculation}
+\[
  QW=\lambda W-\lambda V+\lambda^{1-\ell}Q^\ell V
  \leq\lambda W+b.
-\end{equation}
+\]
 Iterate and integrate against $\nu$. Jensen's inequality and
 $(x+y)^s\leq x^s+y^s$ give \eqref{eq:drift-powers}.
 \end{proof}
@@ -59,173 +53,109 @@ Define
 In particular $S_k\leq T_k$. We first establish their finiteness.
 
 \begin{lemma}[Auxiliary mixed-moment recursion]\label{lem:weighted}
-Assume \Cref{ass:vge,ass:operator,ass:root}. For the drift parameters
-in \Cref{lem:drift}, define
-\begin{align}
- q&=2p,\qquad u=\sqrt\lambda,\qquad
- A=\frac{1+u}{2u},\qquad r_0=\frac{3+u}{4},\label{eq:weighted-parameters}\\
- \varepsilon&=A^{1/(q-1)}-1,\qquad
- C_{\ref{lem:weighted},1}=(1+\varepsilon^{-1})^{q-1},\label{eq:weighted-young-constant}\\
- a_p&=\min\left\{1,\frac{(r_0/(Au))^{1/q}-1}{L}\right\},
- \qquad r=r_0^{2/p}.\label{eq:weighted-threshold}
-\end{align}
-These parameters satisfy $a_p>0$ and $r\in(0,1)$. Set
-\begin{align}
- C_{\ref{lem:weighted},2}
- &=\max\left\{1,
- A(1+La_p)^q\sqrt b,
- C_{\ref{lem:weighted},1}\sigma_p^q(u+\sqrt b)\right\},\label{eq:weighted-raw-constant}\\
- C_{\ref{lem:weighted}}&=C_{\ref{lem:weighted},2}^{2/p}.
- \label{eq:weighted-constant}
-\end{align}
-For any positive nonincreasing step sequence with $\alpha_0\leq a_p$,
-all the moments in
-\eqref{eq:weighted-moments} are finite and, for every $k\geq0$,
+There exist $a_p>0$, $r\in(0,1)$ and $C<\infty$ such that, if
+$\alpha_0\leq a_p$, all the quantities in \eqref{eq:weighted-moments}
+are finite and
 \begin{equation}\label{eq:weighted-recursion}
- \Tbar_{k+1}\leq r\Tbar_k
-       +C_{\ref{lem:weighted}}\Sbar_k
-       +C_{\ref{lem:weighted}}\alpha_k^4.
+ \Tbar_{k+1}\leq r\Tbar_k+C\Sbar_k+C\alpha_k^4.
 \end{equation}
 \end{lemma}
 \begin{proof}
-We first separate the old error from the root noise. Convexity gives
+Put $q=2p$, $u=\sqrt\lambda$, $A=(1+u)/(2u)>1$, and
+$\varepsilon=A^{1/(q-1)}-1$. Convexity gives
 \begin{equation}\label{eq:young-q}
- (x+y)^q\leq Ax^q+C_{\ref{lem:weighted},1}y^q,
- \qquad x,y\geq0,
+ (x+y)^q\leq Ax^q+D_qy^q,\quad D_q=(1+\varepsilon^{-1})^{q-1},
+ \qquad x,y\geq0.
 \end{equation}
-because $(1+\varepsilon)^{q-1}=A$. The sample Lipschitz and
-root-growth assumptions imply
-\begin{align}
+Let $r_0=(3+u)/4<1$ and choose
+\[
+ a_p=\min\left\{1,\frac{(r_0/(Au))^{1/q}-1}{L}\right\}>0.
+\]
+By the sample Lipschitz and root-growth assumptions,
+\begin{equation}\label{eq:increment}
  \|\Delta_{k+1}-\Delta_k\|
- &=\alpha_k\|F(\theta_k,Z_k)\|\notag\\
- &\leq\alpha_k\{L\|\Delta_k\|+\sigma_pW(Z_k)^\eta\}.
- \label{eq:increment}
-\end{align}
-The updated vector $\Delta_{k+1}$ is $\cF_k$-measurable. Therefore
-we can first average the weight at the next observation:
+ \leq\alpha_k\{L\|\Delta_k\|+\sigma_pW(Z_k)^\eta\}.
+\end{equation}
+The vector $\Delta_{k+1}$ is $\cF_k$-measurable. Condition on
+$\cF_k$ and apply \eqref{eq:drift-powers} and \eqref{eq:young-q}:
 \begin{align}
  H_{k+1}
  &=\E[(QW^{1/2})(Z_k)\|\Delta_{k+1}\|^q]\notag\\
- &\leq\E\big[(uW(Z_k)^{1/2}+\sqrt b)
-                  \|\Delta_{k+1}\|^q\big].
- \label{eq:weighted-conditioning}
+ &\leq\E\left[(uW(Z_k)^{1/2}+\sqrt b)
+  \{A(1+L\alpha_k)^q\|\Delta_k\|^q
+        +D_q\sigma_p^q\alpha_k^qW(Z_k)^{q\eta}\}\right]\notag\\
+ &\leq r_0H_k+C\E\|\Delta_k\|^q+C\mathcal M\alpha_k^q.
+ \label{eq:weighted-raw}
 \end{align}
-Apply \eqref{eq:young-q} with
-$x=(1+L\alpha_k)\|\Delta_k\|$ and
-$y=\alpha_k\sigma_pW(Z_k)^\eta$. Expanding the two contributions in
-\eqref{eq:weighted-conditioning} yields
-\begin{align}
- H_{k+1}
- &\leq uA(1+L\alpha_k)^qH_k
-       +\sqrt b A(1+L\alpha_k)^q\E\|\Delta_k\|^q\notag\\
- &\quad+C_{\ref{lem:weighted},1}\sigma_p^q\alpha_k^q
-  \E\big[uW(Z_k)^{1/2+q\eta}
-             +\sqrt b W(Z_k)^{q\eta}\big].
- \label{eq:weighted-expanded}
-\end{align}
-Here $q\eta=1/2$. Thus the last expectation is bounded by
-$(u+\sqrt b)\mathcal M$ using \Cref{lem:drift}. In addition,
-$uA(1+L\alpha_k)^q\leq r_0$ by \eqref{eq:weighted-threshold}.
-The definitions in \eqref{eq:weighted-raw-constant} consequently give
-\begin{equation}\label{eq:weighted-raw}
- H_{k+1}\leq r_0H_k
-   +C_{\ref{lem:weighted},2}\E\|\Delta_k\|^q
-   +C_{\ref{lem:weighted},2}\mathcal M\alpha_k^q.
-\end{equation}
-Initially $H_0=\nu(W^{1/2})\|\Delta_0\|^q<\infty$.
-Since $\E\|\Delta_k\|^q\leq H_k$, \eqref{eq:weighted-raw}
-proves finiteness by induction, before any convergence estimate is
-used. Finally, raise \eqref{eq:weighted-raw} to $2/p\leq1$ and use
-subadditivity. Division by $B=\mathcal M^{2/p}$ gives
-\eqref{eq:weighted-recursion}. This normalization is used at fixed
-$p$; its constants are not optimized in the moment order.
+Indeed, $q\eta=1/2$, so the forcing uses only $\E W(Z_k)$.
+The coefficient of $H_k$ is at most $r_0$ by our choice of $a_p$.
+Initially $H_0=\nu(W^{1/2})\|\Delta_0\|^q<\infty$; since
+$\E\|\Delta_k\|^q\leq H_k$, this proves finiteness by induction.
+Raise \eqref{eq:weighted-raw} to $2/p\leq1$, use subadditivity,
+and divide by $B$ to obtain \eqref{eq:weighted-recursion} with
+$r=r_0^{2/p}$. This operation may lose factors in $p$; we only use
+it at a fixed moment order.
 \end{proof}
 
 \begin{lemma}[Step-size kernels]\label{lem:kernels}
-For the nonincreasing positive steps in \eqref{eq:steps}, suppose
+Suppose
 \begin{equation}\label{eq:kernel-conditions}
  \mu\alpha_0\leq\tfrac12,\qquad
  \alpha_j-\alpha_{j+1}\leq\tfrac\mu8\alpha_j^2\quad(j\geq0).
 \end{equation}
 Set $P_{i:k}=\prod_{s=i}^k(1-\mu\alpha_s)$, with empty products one.
-The following bounds hold.
-\begin{enumerate}[(i)]
-\item\; The kernel mass and boundary factors satisfy
+Then
 \begin{align}
- \sum_{j=0}^k\alpha_jP_{j+1:k}
- &=\frac{1-P_{0:k}}{\mu}\leq\mu^{-1},\label{eq:kernel-mass}\\
- P_{0:k}&\leq\alpha_{k+1}/\alpha_0,\qquad
- \alpha_0P_{1:k}\leq2\alpha_{k+1}.
- \label{eq:kernel-boundaries}
+ &\sum_{j=0}^k\alpha_jP_{j+1:k}\leq\mu^{-1},\quad
+ P_{0:k}\leq\alpha_{k+1}/\alpha_0,\quad
+ \alpha_0P_{1:k}\leq2\alpha_{k+1},\label{eq:kernel-mass}\\
+ &\sum_{j=0}^k\alpha_j^qP_{j+1:k}
+     \leq\frac2\mu\alpha_{k+1}^{q-1},\qquad q=2,3,4.
+ \label{eq:kernel-powers}
 \end{align}
-\item\; For $q=2,3,4$,
-\begin{equation}\label{eq:kernel-powers}
- \sum_{j=0}^k\alpha_j^qP_{j+1:k}
- \leq\frac2\mu\alpha_{k+1}^{q-1}.
+For fixed $k$, write $a_j=\alpha_jP_{j+1:k}$. For $j<k$,
+\begin{equation}\label{eq:kernel-variation}
+ a_{j+1}\leq2\alpha_jP_{j+1:k},\qquad
+ |a_{j+1}-a_j|\leq\frac{9\mu}{4}\alpha_j^2P_{j+1:k}.
 \end{equation}
-\item\; Fix $k$ and write $a_j=\alpha_jP_{j+1:k}$. For $j<k$,
-\begin{align}
- a_{j+1}&\leq2\alpha_jP_{j+1:k},\notag\\
- |a_{j+1}-a_j|&\leq\frac{9\mu}{4}\alpha_j^2P_{j+1:k}.
- \label{eq:kernel-variation}
-\end{align}
 Also $\alpha_j\leq2\alpha_{j+1}$.
-\end{enumerate}
 \end{lemma}
 \begin{proof}
-For part (i), the identity
-\begin{equation}\label{eq:kernel-telescoping}
- \mu\alpha_jP_{j+1:k}=P_{j+1:k}-P_{j:k}
-\end{equation}
-telescopes to \eqref{eq:kernel-mass}. Since
+The mass identity telescopes. Since
 $\alpha_{j+1}/\alpha_j\geq1-\mu\alpha_j/8\geq1-\mu\alpha_j$,
 multiplication yields the product bound. Remove the first factor,
 which is at least $1/2$, for the third inequality.
-For part (ii), fix $q\in\{2,3,4\}$ and let $v_j=\alpha_j^{q-1}$.
+For $q=2,3,4$, let $v_j=\alpha_j^{q-1}$.
 Bernoulli's inequality gives $v_{j+1}\geq(1-\mu\alpha_j/2)v_j$.
 The recursion $x_0=0$, $x_{j+1}=(1-\mu\alpha_j)x_j+\alpha_jv_j$
-satisfies $x_j\leq2v_j/\mu$ by induction. Indeed, if this bound holds
-at index $j$, then
-\begin{align}
- x_{j+1}
- &\leq\frac2\mu(1-\mu\alpha_j)v_j+\alpha_jv_j\notag\\
- &=\frac2\mu(1-\mu\alpha_j/2)v_j
- \leq\frac2\mu v_{j+1}.
- \label{eq:kernel-power-induction}
-\end{align}
-The base case is $x_0=0$. Unrolling gives \eqref{eq:kernel-powers}.
-For part (iii),
-\begin{equation}\label{eq:kernel-coefficient-difference}
+therefore satisfies $x_j\leq2v_j/\mu$ by induction. Unrolling proves
+\eqref{eq:kernel-powers}. Finally,
+\[
  a_{j+1}-a_j=(\alpha_{j+1}-\alpha_j+\mu\alpha_j\alpha_{j+1})P_{j+2:k}.
-\end{equation}
+\]
 Use $P_{j+2:k}\leq2P_{j+1:k}$ and \eqref{eq:kernel-conditions}.
 The same conditions give $\alpha_{j+1}/\alpha_j\geq15/16$.
 \end{proof}
 
 \subsection{Poisson decomposition}
 \begin{lemma}[Weighted Poisson transforms]\label{lem:poisson}
-Under \Cref{ass:vge}, for a measurable vector-valued function $f$
-with $\|f\|_{W^\eta}<\infty$, the series
+For $\|f\|_{W^\eta}<\infty$, the series
 \begin{equation}\label{eq:poisson-series}
  g^f(z)=\sum_{n=0}^\infty\{Q^nf(z)-\pi(f)\}
 \end{equation}
 converges absolutely, satisfies $g^f-Qg^f=f-\pi(f)$ and $\pi(g^f)=0$,
 and obeys
-\begin{align}\label{eq:poisson-weight}
- \|g^f(z)\|&\leq C_{\ref{lem:poisson},1}\|f\|_{W^\eta}W(z)^\eta,\notag\\
- C_{\ref{lem:poisson},1}&=\frac{2^{1-\eta}(c_WC_V)^\eta}{1-\rho^\eta}.
-\end{align}
-If \Cref{ass:operator,ass:root} also hold, define
-\begin{equation}\label{eq:poisson-constant}
- C_{\ref{lem:poisson}}=C_{\ref{lem:poisson},1}(\sigma_p+2L).
+\begin{equation}\label{eq:poisson-weight}
+ \|g^f(z)\|\leq K_\eta\|f\|_{W^\eta}W(z)^\eta,
+ \quad K_\eta=\frac{2^{1-\eta}(c_WC_V)^\eta}{1-\rho^\eta}.
 \end{equation}
 For $\xi(\theta,z)=F(\theta,z)-\bar F(\theta)$ and
 $g_\theta=g^{\xi(\theta,\cdot)}$,
 \begin{align}
- \|g_\theta(z)\|&\leq C_{\ref{lem:poisson}}(1+\|\theta-\theta^\star\|)W(z)^\eta,
+ \|g_\theta(z)\|&\leq C(1+\|\theta-\theta^\star\|)W(z)^\eta,
  \label{eq:poisson-growth}\\
  \|g_\theta(z)-g_{\theta'}(z)\|
- &\leq C_{\ref{lem:poisson}}\|\theta-\theta'\|W(z)^\eta.
+ &\leq C\|\theta-\theta'\|W(z)^\eta.
  \label{eq:poisson-lipschitz}
 \end{align}
 \end{lemma}
@@ -233,11 +163,11 @@ $g_\theta=g^{\xi(\theta,\cdot)}$,
 Let $\zeta=Q^n(z,\cdot)-\pi$. Then $\|\zeta\|_1\leq2$ and
 $\|\zeta\|_W\leq c_WC_V\rho^nW(z)$. H\"older's inequality for its
 variation measure gives
-\begin{align}\label{eq:poisson-interpolation}
+\[
  \int W^\eta\,d|\zeta|
- &\leq\|\zeta\|_1^{1-\eta}\|\zeta\|_W^\eta\notag\\
- &\leq2^{1-\eta}(c_WC_V)^\eta\rho^{n\eta}W(z)^\eta.
-\end{align}
+ \leq\|\zeta\|_1^{1-\eta}\|\zeta\|_W^\eta
+ \leq2^{1-\eta}(c_WC_V)^\eta\rho^{n\eta}W(z)^\eta.
+\]
 Euclidean duality gives the same estimate for
 $\|Q^nf(z)-\pi(f)\|$, multiplied by $\|f\|_{W^\eta}$.
 Summing proves \eqref{eq:poisson-weight}. Because $QW^\eta<\infty$
@@ -246,13 +176,11 @@ $\pi$ termwise. Telescoping proves the Poisson identity and centering.
 The centered solution in $L^\infty_{W^\eta}$ is unique: apply the same
 convergence estimate to a harmonic difference.
 At the root $\bar F(\theta^\star)=0$, so
-\begin{align}
- \|\xi(\theta,z)\|
- &\leq\sigma_pW(z)^\eta+2L\|\theta-\theta^\star\|,\notag\\
- \|\xi(\theta,z)-\xi(\theta',z)\|
- &\leq2L\|\theta-\theta'\|.
- \label{eq:centered-noise-bounds}
-\end{align}
+\[
+ \|\xi(\theta,z)\|\leq\sigma_pW(z)^\eta+2L\|\theta-\theta^\star\|,
+ \qquad
+ \|\xi(\theta,z)-\xi(\theta',z)\|\leq2L\|\theta-\theta'\|.
+\]
 Apply \eqref{eq:poisson-weight} to these centered functions and their
 differences. This proves both family bounds.
 \end{proof}
@@ -272,33 +200,31 @@ $\nu$ and requires no observation $Z_{-1}$.
 
 \subsection{One-step contraction}
 \begin{lemma}[Squared error]\label{lem:squared}
-Assume \Cref{ass:vge,ass:operator,ass:root}.
-For positive nonincreasing steps with
-$\alpha_0\leq\mu/(2L^2)$, we have
+If $\alpha_0\leq\mu/(2L^2)$, then
 \begin{align}
  \|\Delta_{k+1}\|^2
  &\leq(1-\mu\alpha_k)\|\Delta_k\|^2
-  +2\sigma_p^2\alpha_k^2W(Z_k)^{2\eta}\notag\\
- &\quad-2\alpha_k\ip{\Delta_k}{M_{k+1}+R_k}.\label{eq:one-step}
+  +2\sigma_p^2\alpha_k^2W(Z_k)^{2\eta}
+  -2\alpha_k\ip{\Delta_k}{M_{k+1}+R_k}.\label{eq:one-step}
 \end{align}
 Under \eqref{eq:kernel-conditions}, this gives
 \begin{align}
  \|\Delta_{k+1}\|^2
  &\leq P_{0:k}\|\Delta_0\|^2
- +2\sigma_p^2\sum_{j=0}^k\alpha_j^2P_{j+1:k}W(Z_j)^{2\eta}\notag\\
- &\quad-2\mathcal A_k-2\mathcal R_k,\label{eq:unrolled-square}\\
- \mathcal A_k&=\sum_{j=0}^k\alpha_jP_{j+1:k}\ip{\Delta_j}{M_{j+1}},\notag\\
- \mathcal R_k&=\sum_{j=0}^k\alpha_jP_{j+1:k}\ip{\Delta_j}{R_j}.
+ +2\sigma_p^2\sum_{j=0}^k\alpha_j^2P_{j+1:k}W(Z_j)^{2\eta}
+ -2\mathcal A_k-2\mathcal R_k,\label{eq:unrolled-square}\\
+ \mathcal A_k&=\sum_{j=0}^k\alpha_jP_{j+1:k}\ip{\Delta_j}{M_{j+1}},
+ &\mathcal R_k&=\sum_{j=0}^k\alpha_jP_{j+1:k}\ip{\Delta_j}{R_j}.
  \label{eq:noise-sums}
 \end{align}
 \end{lemma}
 \begin{proof}
 Expand the square in \eqref{eq:sa}. Mean monotonicity gives the term
 $-2\mu\alpha_k\|\Delta_k\|^2$, while
-\begin{equation}\label{eq:oracle-square-growth}
+\[
  \|F(\theta_k,Z_k)\|^2
  \leq2L^2\|\Delta_k\|^2+2\sigma_p^2W(Z_k)^{2\eta}.
-\end{equation}
+\]
 Absorb $2L^2\alpha_k^2\|\Delta_k\|^2$ into the contraction and use
 \eqref{eq:poisson-decomposition}. All factors in $P$ are nonnegative;
 iteration gives \eqref{eq:unrolled-square}.
@@ -308,117 +234,66 @@ iteration gives \eqref{eq:unrolled-square}.
 The following estimates handle correlation between the error and
 the Markov-chain weight without factoring their expectations.
 \begin{lemma}[Mixed products]\label{lem:products}
-Assume the hypotheses and step-size restriction of
-\Cref{lem:weighted}. Define
-\begin{equation}\label{eq:products-constant}
- C_{\ref{lem:products}}=
- \max\{1,(\lambda^{1/4}+b^{1/4})^{1/p}\}.
-\end{equation}
 Let $d_j=\|\Delta_j\|$, $A_j=W(Z_j)^\eta$, $B_j=W(Z_{j+1})^\eta$
-and $h_j=H_j^{1/(2p)}=T_j^{1/4}$.
-\begin{enumerate}[(i)]
-\item\; The products containing the error satisfy
+and $h_j=H_j^{1/(2p)}=T_j^{1/4}$. Then
 \begin{align}
- \lp{d_jB_j}p&\leq C_{\ref{lem:products}}h_j,\notag\\
- \lp{d_j^2B_j}p&\leq C_{\ref{lem:products}}h_j^2,\notag\\
- \lp{d_jA_jB_j}p&\leq C_{\ref{lem:products}}mh_j.
- \label{eq:products-error}
-\end{align}
-The first two bounds also hold with $B_j$ replaced by $A_j$.
-\item\; The products of weights alone satisfy
-\begin{align}
- \lp{A_jB_j}p&\leq C_{\ref{lem:products}}m^2,\notag\\
- \lp{A_j^2B_j}p&\leq C_{\ref{lem:products}}m^3.
+ \lp{d_jB_j}{p}&\leq Ch_j,&
+ \lp{d_j^2B_j}{p}&\leq Ch_j^2,&
+ \lp{d_jA_jB_j}{p}&\leq Cmh_j,\label{eq:products-error}\\
+ \lp{A_jB_j}{p}&\leq Cm^2,&
+ \lp{A_j^2B_j}{p}&\leq Cm^3.
  \label{eq:products-pure}
 \end{align}
-\end{enumerate}
+The first two bounds also hold with $B_j$ replaced by $A_j$.
 \end{lemma}
 \begin{proof}
 Since $p\eta=1/4$, conditioning on $\cF_j$ gives
-\begin{align}\label{eq:products-error-proof}
- \E[d_j^p B_j^p]&\leq C_{\ref{lem:products}}^p\E[d_j^pW(Z_j)^{1/4}]
-                 \leq C_{\ref{lem:products}}^pH_j^{1/2},\notag\\
- \E[d_j^{2p}B_j^p]&\leq C_{\ref{lem:products}}^p\E[d_j^{2p}W(Z_j)^{1/4}]
-                 \leq C_{\ref{lem:products}}^pH_j,\notag\\
- \E[d_j^p A_j^pB_j^p]&\leq C_{\ref{lem:products}}^p\E[d_j^pW(Z_j)^{1/2}]\notag\\
- &\leq C_{\ref{lem:products}}^pH_j^{1/2}\{\E W(Z_j)^{1/2}\}^{1/2}
- \leq C_{\ref{lem:products}}^pH_j^{1/2}\mathcal M^{1/4}.
-\end{align}
+\begin{align*}
+ \E[d_j^p B_j^p]&\leq C\E[d_j^pW(Z_j)^{1/4}]
+                 \leq CH_j^{1/2},\\
+ \E[d_j^{2p}B_j^p]&\leq C\E[d_j^{2p}W(Z_j)^{1/4}]
+                 \leq CH_j,\\
+ \E[d_j^p A_j^pB_j^p]&\leq C\E[d_j^pW(Z_j)^{1/2}]\\
+ &\leq CH_j^{1/2}\{\E W(Z_j)^{1/2}\}^{1/2}
+ \leq CH_j^{1/2}\mathcal M^{1/4}.
+\end{align*}
 We used \eqref{eq:drift-powers} and Cauchy--Schwarz. Likewise,
-\begin{align}
- \E[A_j^pB_j^p]
- &\leq C_{\ref{lem:products}}^p\E W(Z_j)^{1/2}
- \leq C_{\ref{lem:products}}^p\mathcal M^{1/2},\notag\\
- \E[A_j^{2p}B_j^p]
- &\leq C_{\ref{lem:products}}^p\E W(Z_j)^{3/4}
- \leq C_{\ref{lem:products}}^p\mathcal M^{3/4}.
- \label{eq:products-pure-proof}
-\end{align}
+\[
+ \E[A_j^pB_j^p]\leq C\mathcal M^{1/2},\qquad
+ \E[A_j^{2p}B_j^p]\leq C\E W(Z_j)^{3/4}\leq C\mathcal M^{3/4}.
+\]
 Take $p$th roots. The same-time bounds follow directly from $H_j$.
 \end{proof}
 
 \begin{lemma}[Martingale estimate]\label{lem:martingale}
-Assume the hypotheses and step-size restriction of
-\Cref{lem:weighted}. Define
-\begin{equation}\label{eq:martingale-constant}
- C_{\ref{lem:martingale}}
- =2(p-1)C_{\ref{lem:poisson}}^2
-  \big(C_{\ref{lem:products}}+\lambda^\eta+b^\eta\big)^2.
-\end{equation}
-Then the sum in \eqref{eq:noise-sums} satisfies
+The sum in \eqref{eq:noise-sums} satisfies
 \begin{equation}\label{eq:martingale-bound}
  \lp{\mathcal A_k}{p}^2
- \leq C_{\ref{lem:martingale}}
-       \sum_{j=0}^k\alpha_j^2P_{j+1:k}^2(\sqrt{T_j}+T_j).
+ \leq C\sum_{j=0}^k\alpha_j^2P_{j+1:k}^2(\sqrt{T_j}+T_j).
 \end{equation}
 \end{lemma}
 \begin{proof}
-The first term in \eqref{eq:poisson-decomposition} is evaluated at
-$Z_{j+1}$; its conditional expectation is evaluated at $Z_j$.
-We bound these terms separately. From \eqref{eq:poisson-growth},
-\eqref{eq:drift-powers}, and \Cref{lem:products},
-\begin{align}
- \lp{\ip{\Delta_j}{g_j(Z_{j+1})}}p
- &\leq C_{\ref{lem:poisson}}C_{\ref{lem:products}}(h_j+h_j^2),
- \label{eq:martingale-future}\\
- \lp{\ip{\Delta_j}{Qg_j(Z_j)}}p
- &\leq C_{\ref{lem:poisson}}(\lambda^\eta+b^\eta)(h_j+h_j^2).
- \label{eq:martingale-current}
-\end{align}
-For the second line, the same-time bounds in \Cref{lem:products}
-hold with coefficient one, directly from the definition of $H_j$.
-Minkowski's inequality and $(x+y)^2\leq2x^2+2y^2$ now give
-\begin{align}
- \lp{\ip{\Delta_j}{M_{j+1}}}p^2
- &\leq2C_{\ref{lem:poisson}}^2
-       (C_{\ref{lem:products}}+\lambda^\eta+b^\eta)^2
-       (h_j^2+h_j^4)\notag\\
- &=\frac{C_{\ref{lem:martingale}}}{p-1}
-                              (\sqrt{T_j}+T_j).
- \label{eq:martingale-increment-bound}
-\end{align}
-These scalar products are martingale differences by
-\eqref{eq:martingale-centering}. Apply
+By \eqref{eq:poisson-growth} and \eqref{eq:drift-powers},
+$|\ip{\Delta_j}{M_{j+1}}|\leq C(d_j+d_j^2)(A_j+B_j)$.
+Thus \Cref{lem:products} gives squared $L^p$ norm at most
+$C(\sqrt{T_j}+T_j)$. These scalar products are martingale differences.
+Apply the scalar inequality
 \begin{equation}\label{eq:burkholder}
- \lp{\sum_jD_j}p^2\leq(p-1)\sum_j\lp{D_j}p^2,
+ \lp{\sum_j D_j}{p}^2\leq(p-1)\sum_j\lp{D_j}{p}^2,
  \qquad p\geq2,
 \end{equation}
-with $D_j=\alpha_jP_{j+1:k}\ip{\Delta_j}{M_{j+1}}$ to obtain
-\eqref{eq:martingale-bound}.
-
-For completeness, \eqref{eq:burkholder} follows from the smoothness
-inequality
-\begin{align}
- \lp{X+Y}p^2
- &\leq\lp Xp^2+2\lp Xp^{2-p}\E[|X|^{p-2}XY]
-                        +(p-1)\lp Yp^2.\label{eq:lp-smoothness}
-\end{align}
-Apply it to successive martingale partial sums: conditional centering
-eliminates the middle term. At $X=0$, that term is interpreted as
-zero. To prove \eqref{eq:lp-smoothness}, differentiate
-$\lp{X+tY}p^2$ twice and use H\"older's inequality to bound the second
-derivative by $2(p-1)\lp Yp^2$; an approximation handles singular
-points. Integration over $t\in[0,1]$ gives the displayed inequality.
+and include its factor in $C$.
+For completeness, \eqref{eq:burkholder} follows by applying
+\[
+ \lp{X+Y}{p}^2\leq\lp{X}{p}^2+
+ 2\lp{X}{p}^{2-p}\E[|X|^{p-2}XY]+(p-1)\lp{Y}{p}^2
+\]
+to successive partial sums; the middle term vanishes by conditional
+centering. At $X=0$ it is interpreted as zero. The displayed
+smoothness inequality follows by differentiating
+$\lp{X+tY}{p}^2$ twice and using H\"older's inequality to bound its
+second derivative by $2(p-1)\lp{Y}{p}^2$, with approximation at
+singular points.
 \end{proof}
 
 \begin{lemma}[Summation by parts]\label{lem:ibp}
@@ -439,398 +314,212 @@ $a_{j+1}\ip{u_{j+1}}{g_{j+1}}-a_j\ip{u_j}{g_j}$.
 \end{proof}
 
 \begin{lemma}[Markov remainder]\label{lem:remainder}
-Assume the hypotheses and step-size restriction of
-\Cref{lem:weighted}, together with $\alpha_0\leq1$ and
-\eqref{eq:kernel-conditions}. Define
+If $\alpha_0\leq1$ and \eqref{eq:kernel-conditions} holds, then
 \begin{align}
- C_{\ref{lem:remainder},1}
- &=C_{\ref{lem:poisson}}C_{\ref{lem:products}}
-                (L+\sigma_p)(1+L+\sigma_p),\label{eq:remainder-product-constant}\\
- C_{\ref{lem:remainder}}
- &=80C_{\ref{lem:poisson}}^2
-   +\left(10+\frac{405\mu}{8}\right)
-               C_{\ref{lem:poisson}}^2C_{\ref{lem:products}}^2\notag\\
- &\quad+\left(\frac{320}{\mu^2}+\frac{160}{\mu}\right)
-                  C_{\ref{lem:remainder},1}^2.
- \label{eq:remainder-constant}
-\end{align}
-Then, for every $k\geq0$,
-\begin{align}
- \frac{\lp{\mathcal R_k}p^2}{B}
- &\leq C_{\ref{lem:remainder}}
-       (1+\|\Delta_0\|^4)\alpha_{k+1}^2\notag\\
- &\quad+C_{\ref{lem:remainder}}
-       \sum_{j=0}^k\alpha_j^2P_{j+1:k}
-                    (\sqrt{\Tbar_j}+\Tbar_j).
+ \frac{\lp{\mathcal R_k}{p}^2}{B}
+ &\leq C\left\{(1+\|\Delta_0\|^4)\alpha_{k+1}^2
+ +\sum_{j=0}^k\alpha_j^2P_{j+1:k}(\sqrt{\Tbar_j}+\Tbar_j)\right\}.
  \label{eq:remainder-bound}
 \end{align}
 \end{lemma}
 \begin{proof}
-Apply \eqref{eq:ibp} with $a_j=\alpha_jP_{j+1:k}$ and
-$u_j=\Delta_j$. Denote the two boundary terms and the three sums,
-in their order in \eqref{eq:ibp}, by
+Apply \eqref{eq:ibp} with $a_j=\alpha_jP_{j+1:k}$ and $u_j=\Delta_j$.
+Call the two boundaries and three sums, in order,
 $T^{\rm init},T^{\rm end},T^{\rm coef},T^{\rm inc},T^{\rm par}$.
-We retain both boundaries and estimate each contribution separately.
 
 \paragraph{Initial boundary.}
 Since $\Delta_0$ is deterministic, \eqref{eq:poisson-growth} gives
-\begin{align}
+\begin{align*}
  \lp{T^{\rm init}}p^2
- &\leq C_{\ref{lem:poisson}}^2a_0^2
-       (\|\Delta_0\|+\|\Delta_0\|^2)^2
-                 \{\nu(W^{p\eta})\}^{2/p}\notag\\
- &\leq16C_{\ref{lem:poisson}}^2\alpha_{k+1}^2
-                         (1+\|\Delta_0\|^4)m^2.
- \label{eq:remainder-initial}
-\end{align}
-Here \eqref{eq:kernel-boundaries} gives $a_0\leq2\alpha_{k+1}$,
-$(x+x^2)^2\leq4(1+x^4)$ for $x\geq0$, and Jensen's inequality gives
-$\nu(W^{p\eta})^{2/p}\leq\mathcal M^{1/(2p)}=m^2$.
-After division by $B=m^8$, the factor $m^2/B$ is at most one.
+ &\leq Ca_0^2(\|\Delta_0\|+\|\Delta_0\|^2)^2
+                 \{\nu(W^{p\eta})\}^{2/p}\\
+ &\leq C\alpha_{k+1}^2(1+\|\Delta_0\|^4)m^2.
+\end{align*}
+Use \eqref{eq:kernel-mass}, $p\eta=1/4$, and Jensen's inequality.
+Since $B=m^8$ and $m\geq1$, normalization gives the first term of
+\eqref{eq:remainder-bound}.
 
 \paragraph{Terminal boundary.}
-The terminal function is $g_k(Z_{k+1})$, with parameter $\theta_k$.
-Apply \eqref{eq:poisson-growth} and \Cref{lem:products}:
-\begin{align}
- \lp{T^{\rm end}}p
- &\leq C_{\ref{lem:poisson}}C_{\ref{lem:products}}
-                           \alpha_k(h_k+h_k^2),\notag\\
- \lp{T^{\rm end}}p^2
- &\leq2C_{\ref{lem:poisson}}^2C_{\ref{lem:products}}^2
-                           \alpha_k^2(\sqrt{T_k}+T_k).
- \label{eq:remainder-terminal}
-\end{align}
-Since $B\geq1$, normalization replaces
-$(\sqrt{T_k}+T_k)/B$ by at most
-$\sqrt{\Tbar_k}+\Tbar_k$. This is the $j=k$ term of the sum in
-\eqref{eq:remainder-bound}, because $P_{k+1:k}=1$.
+Its function is $g_k(Z_{k+1})$ with parameter $\theta_k$.
+By \Cref{lem:products},
+\[
+ \lp{T^{\rm end}}p^2\leq C\alpha_k^2(\sqrt{T_k}+T_k).
+\]
+After division by $B$, this is at most
+$C\alpha_k^2(\sqrt{\Tbar_k}+\Tbar_k)$: the $j=k$ term of the target
+sum, since $P_{k+1:k}=1$.
 
-\paragraph{Variation of the coefficients.}
-Minkowski's inequality and \eqref{eq:kernel-variation} give
-\begin{align}
- \lp{T^{\rm coef}}p
- &\leq\frac{9\mu}{4}C_{\ref{lem:poisson}}C_{\ref{lem:products}}
-       \sum_{j<k}\alpha_j^2P_{j+1:k}(h_j+h_j^2).
- \label{eq:remainder-coefficient-first}
-\end{align}
-For nonnegative $z_j$, weighted Cauchy--Schwarz and
-\eqref{eq:kernel-mass} give
-\begin{align}
+\paragraph{Variation of coefficients.}
+Minkowski's inequality, \eqref{eq:kernel-variation}, and
+\Cref{lem:products} give
+\[
+ \lp{T^{\rm coef}}p\leq
+ C\sum_{j<k}\alpha_j^2P_{j+1:k}(h_j+h_j^2).
+\]
+For nonnegative $z_j$, weighted Cauchy--Schwarz gives
+\begin{equation}\label{eq:weighted-cauchy}
  \left(\sum_{j=0}^k\alpha_j^2P_{j+1:k}z_j\right)^2
- &\leq\left(\sum_{j=0}^k\alpha_jP_{j+1:k}\right)
-       \left(\sum_{j=0}^k\alpha_j^3P_{j+1:k}z_j^2\right)\notag\\
- &\leq\frac1\mu\sum_{j=0}^k\alpha_j^3P_{j+1:k}z_j^2.
- \label{eq:weighted-cauchy}
-\end{align}
-Apply this inequality with $z_j=h_j+h_j^2$ and then use
-$(h_j+h_j^2)^2\leq2(\sqrt{T_j}+T_j)$. We obtain
-\begin{align}
- \lp{T^{\rm coef}}p^2
- &\leq\frac{81\mu}{8}
-      C_{\ref{lem:poisson}}^2C_{\ref{lem:products}}^2
-       \sum_{j<k}\alpha_j^3P_{j+1:k}(\sqrt{T_j}+T_j).
- \label{eq:remainder-coefficient}
-\end{align}
-Use $\alpha_j\leq1$ and divide by $B$ to put this expression in the
-form of the summation term in \eqref{eq:remainder-bound}.
+ \leq\frac1\mu\sum_{j=0}^k\alpha_j^3P_{j+1:k}z_j^2.
+\end{equation}
+The squared norm is therefore bounded by
+$C\sum_{j<k}\alpha_j^3P_{j+1:k}(\sqrt{T_j}+T_j)$.
+Use $\alpha_j\leq1$ and divide by $B$.
 
-\paragraph{Variation of the iterates.}
+\paragraph{Variation of iterates.}
 From \eqref{eq:increment} and \eqref{eq:poisson-growth},
-\begin{align}
+\[
  |\ip{\Delta_{j+1}-\Delta_j}{g_j(Z_{j+1})}|
- &\leq C_{\ref{lem:poisson}}\alpha_j
-                         (Ld_j+\sigma_pA_j)(1+d_j)B_j\notag\\
- &=C_{\ref{lem:poisson}}\alpha_j
-    \{Ld_jB_j+Ld_j^2B_j+\sigma_pA_jB_j
-                              +\sigma_pd_jA_jB_j\}.
- \label{eq:remainder-increment-expanded}
-\end{align}
-All four products are controlled by \Cref{lem:products}. In
-particular,
-\begin{align}
+ \leq C\alpha_j(d_j+A_j)(1+d_j)B_j.
+\]
+Expansion gives $d_jB_j,d_j^2B_j,A_jB_j,d_jA_jB_j$.
+By \Cref{lem:products},
+\begin{equation}\label{eq:increment-product}
  \lp{\ip{\Delta_{j+1}-\Delta_j}{g_j(Z_{j+1})}}p
- &\leq C_{\ref{lem:poisson}}C_{\ref{lem:products}}\alpha_j
-        \{Lh_j+Lh_j^2+\sigma_pm^2+\sigma_pmh_j\}\notag\\
- &\leq C_{\ref{lem:remainder},1}\alpha_j(m^3+mh_j+h_j^2).
- \label{eq:increment-product}
-\end{align}
-We used $m\geq1$ and the definition
-\eqref{eq:remainder-product-constant}; no independence is needed.
+ \leq C\alpha_j(m^3+mh_j+h_j^2).
+\end{equation}
+Here $m\geq1$ permits enlarging $m^2$ to $m^3$ and $h_j$ to $mh_j$.
 
 \paragraph{Variation of the Poisson solution.}
-The increment estimate gives
-$d_{j+1}\leq(1+L\alpha_j)d_j+\sigma_p\alpha_jA_j$.
-Together with \eqref{eq:poisson-lipschitz}, it yields
-\begin{align}
- &|\ip{\Delta_{j+1}}{(g_{j+1}-g_j)(Z_{j+1})}|\notag\\
- &\quad\leq C_{\ref{lem:poisson}}\alpha_j
-    \big\{(1+L\alpha_j)d_j+\sigma_p\alpha_jA_j\big\}
-                      (Ld_j+\sigma_pA_j)B_j\notag\\
- &\quad=C_{\ref{lem:poisson}}\alpha_j
-       \big\{L(1+L\alpha_j)d_j^2B_j
-          +\sigma_p(1+2L\alpha_j)d_jA_jB_j
-          +\sigma_p^2\alpha_jA_j^2B_j\big\}.
- \label{eq:remainder-parameter-expanded}
-\end{align}
-The only new pure weight is $A_j^2B_j$. By
-\eqref{eq:products-pure}, its $p$th moment requires only
-$\E W(Z_j)^{3/4}$. Thus \Cref{lem:products} and $\alpha_j\leq1$ give
-\begin{align}
- &\lp{\ip{\Delta_{j+1}}{(g_{j+1}-g_j)(Z_{j+1})}}p\notag\\
- &\quad\leq C_{\ref{lem:poisson}}C_{\ref{lem:products}}\alpha_j
-   \{L(1+L)h_j^2+\sigma_p(1+2L)mh_j+\sigma_p^2m^3\}\notag\\
- &\quad\leq C_{\ref{lem:remainder},1}\alpha_j(m^3+mh_j+h_j^2).
- \label{eq:parameter-product}
-\end{align}
-Indeed, $(L+\sigma_p)(1+L+\sigma_p)$ dominates each of
-$L(1+L)$, $\sigma_p(1+2L)$ and $\sigma_p^2$.
+By \eqref{eq:poisson-lipschitz} and
+$d_{j+1}\leq d_j+C\alpha_j(d_j+A_j)$,
+\begin{align*}
+ &|\ip{\Delta_{j+1}}{(g_{j+1}-g_j)(Z_{j+1})}|\\
+ &\quad\leq C\alpha_j d_j(d_j+A_j)B_j
+             +C\alpha_j^2(d_j+A_j)^2B_j.
+\end{align*}
+The new pure weight is $A_j^2B_j$, whose $p$th moment requires only
+$\E W(Z_j)^{3/4}$. Hence \Cref{lem:products} and $\alpha_j\leq1$ give
+\begin{equation}\label{eq:parameter-product}
+ \lp{\ip{\Delta_{j+1}}{(g_{j+1}-g_j)(Z_{j+1})}}p
+ \leq C\alpha_j(m^3+mh_j+h_j^2).
+\end{equation}
 No error moment above order $2p$ has been introduced.
 
 \paragraph{Summing the last two terms.}
 By \eqref{eq:kernel-variation}, \eqref{eq:increment-product}, and
-\eqref{eq:parameter-product}, for $T=T^{\rm inc}$ or $T=T^{\rm par}$,
-\begin{equation}\label{eq:remainder-last-two}
- \lp Tp\leq2C_{\ref{lem:remainder},1}
-        \sum_{j<k}\alpha_j^2P_{j+1:k}(m^3+mh_j+h_j^2).
-\end{equation}
-Separate the pure weight from the terms containing the error:
-\begin{align}
- \lp Tp^2
- &\leq8C_{\ref{lem:remainder},1}^2m^6
-                 \left(\sum_{j<k}\alpha_j^2P_{j+1:k}\right)^2\notag\\
- &\quad+8C_{\ref{lem:remainder},1}^2
-       \left(\sum_{j<k}\alpha_j^2P_{j+1:k}(mh_j+h_j^2)\right)^2.
- \label{eq:remainder-last-two-squared}
-\end{align}
-Use \eqref{eq:kernel-powers} with $q=2$ on the first term, and
-\eqref{eq:weighted-cauchy} on the second. Since
-$(mh_j+h_j^2)^2\leq2(m^2\sqrt{T_j}+T_j)$, this gives
-\begin{align}
- \lp Tp^2
- &\leq\frac{32C_{\ref{lem:remainder},1}^2}{\mu^2}
-                           m^6\alpha_{k+1}^2\notag\\
- &\quad+\frac{16C_{\ref{lem:remainder},1}^2}{\mu}
-       \sum_{j<k}\alpha_j^3P_{j+1:k}(m^2\sqrt{T_j}+T_j).
- \label{eq:remainder-last-two-final}
-\end{align}
-After division by $B=m^8$, the factors satisfy
-$m^6/B\leq1$ and
+\eqref{eq:parameter-product}, each has $L^p$ norm at most
+\[
+ C\sum_{j<k}\alpha_j^2P_{j+1:k}(m^3+mh_j+h_j^2).
+\]
+Keep the pure weight separate. By \eqref{eq:kernel-powers} and
+\eqref{eq:weighted-cauchy}, the square is bounded by
+\[
+ C m^6\alpha_{k+1}^2+
+ C\sum_{j<k}\alpha_j^3P_{j+1:k}(m^2\sqrt{T_j}+T_j).
+\]
+After division by $B=m^8$, use $m^6/B\leq1$ and
 $m^2\sqrt{T_j}/B=m^{-2}\sqrt{\Tbar_j}\leq\sqrt{\Tbar_j}$.
-Finally, apply
-\begin{equation}\label{eq:remainder-five-terms}
- \lp{\mathcal R_k}p^2
- \leq5\big\{\lp{T^{\rm init}}p^2+\lp{T^{\rm end}}p^2
-             +\lp{T^{\rm coef}}p^2+\lp{T^{\rm inc}}p^2
-             +\lp{T^{\rm par}}p^2\big\}.
-\end{equation}
-The coefficients in \eqref{eq:remainder-initial},
-\eqref{eq:remainder-terminal}, \eqref{eq:remainder-coefficient}, and
-the two copies of \eqref{eq:remainder-last-two-final} are bounded by
-\eqref{eq:remainder-constant} after multiplication by five.
-This proves \eqref{eq:remainder-bound}. For $k=0$ the interior sums
-are empty, and the boundary estimates still apply.
+Finally, $\lp{\sum_{i=1}^5X_i}p^2\leq5\sum_i\lp{X_i}p^2$
+combines all five estimates. For $k=0$ the interior sums are empty,
+and the same proof applies.
 \end{proof}
 
 \begin{lemma}[Closed recursive inequalities]\label{lem:closed}
-Assume \Cref{ass:vge,ass:operator,ass:root}. For the positive
-nonincreasing steps in \eqref{eq:steps}, suppose that
-\eqref{eq:kernel-conditions} holds and
-$\alpha_0\leq\min\{1,a_p,\mu/(2L^2)\}$.
-With $r$ as in \eqref{eq:weighted-threshold}, define
-\begin{align}
- C_{\ref{lem:closed}}
- &=5+C_{\ref{lem:weighted}}+\frac{64\sigma_p^4}{\mu^2}
-     +16C_{\ref{lem:martingale}}+16C_{\ref{lem:remainder}},
- \label{eq:closed-constant}\\
- D_0&=1+\|\Delta_0\|^4/\alpha_0^2.
- \label{eq:initial-scale}
-\end{align}
-For every $k\geq0$, the following two inequalities hold:
+There are $C\geq1$ and $r\in(0,1)$, independent of $k,k_0,\theta_0,\nu$,
+such that, under the small-step conditions above,
 \begin{align}
  \Sbar_{k+1}
- &\leq C_{\ref{lem:closed}}D_0\alpha_{k+1}^2\notag\\
- &\quad+C_{\ref{lem:closed}}
-       \sum_{j=0}^k\alpha_j^2P_{j+1:k}(\sqrt{\Tbar_j}+\Tbar_j),
+ &\leq C\left\{D_0\alpha_{k+1}^2+
+ \sum_{j=0}^k\alpha_j^2P_{j+1:k}(\sqrt{\Tbar_j}+\Tbar_j)\right\},
  \label{eq:closed-slow}\\
- \Tbar_{k+1}
- &\leq r\Tbar_k+C_{\ref{lem:closed}}\Sbar_k
-                       +C_{\ref{lem:closed}}\alpha_k^4.
+ \Tbar_{k+1}&\leq r\Tbar_k+C\Sbar_k+C\alpha_k^4,
+ \qquad D_0=1+\|\Delta_0\|^4/\alpha_0^2.
  \label{eq:closed-fast}
 \end{align}
 \end{lemma}
 \begin{proof}
-Inequality \eqref{eq:closed-fast} follows from
-\eqref{eq:weighted-recursion}, since
-$C_{\ref{lem:closed}}\geq C_{\ref{lem:weighted}}$.
-For the ordinary moment, first replace the two signed noise sums in
-\eqref{eq:unrolled-square} by their absolute values. Minkowski's
-inequality and $(x_1+\cdots+x_4)^2\leq4\sum_i x_i^2$ then give
-\begin{align}
- S_{k+1}
- &\leq4P_{0:k}^2\|\Delta_0\|^4
-    +16\sigma_p^4
-       \left\|\sum_{j=0}^k\alpha_j^2P_{j+1:k}W(Z_j)^{2\eta}
-            \right\|_{L^p}^2\notag\\
- &\quad+16\lp{\mathcal A_k}p^2+16\lp{\mathcal R_k}p^2.
- \label{eq:closed-before-substitution}
-\end{align}
-The initial contribution is bounded using \eqref{eq:kernel-boundaries}:
-\begin{equation}\label{eq:closed-initial}
- 4P_{0:k}^2\|\Delta_0\|^4
- \leq4(\alpha_{k+1}/\alpha_0)^2\|\Delta_0\|^4.
-\end{equation}
-For the forcing, Jensen's inequality and \Cref{lem:drift} imply
-\begin{equation}\label{eq:closed-forcing-moment}
+The second inequality is \Cref{lem:weighted}. In
+\eqref{eq:unrolled-square}, replace the signed sums by their absolute
+values, take the $L^p$ norm, and square. Apply
+$(x_1+\cdots+x_4)^2\leq4\sum_i x_i^2$.
+The initial contribution is bounded by
+$4(\alpha_{k+1}/\alpha_0)^2\|\Delta_0\|^4$.
+For the forcing,
+\[
  \lp{W(Z_j)^{2\eta}}p
- =\{\E W(Z_j)^{1/2}\}^{1/p}
- \leq\mathcal M^{1/(2p)}=m^2.
-\end{equation}
-Minkowski's inequality and \eqref{eq:kernel-powers} therefore give
-\begin{align}
- &16\sigma_p^4
-       \left\|\sum_{j=0}^k\alpha_j^2P_{j+1:k}W(Z_j)^{2\eta}
-            \right\|_{L^p}^2\notag\\
- &\quad\leq16\sigma_p^4m^4
-       \left(\sum_{j=0}^k\alpha_j^2P_{j+1:k}\right)^2
- \leq\frac{64\sigma_p^4}{\mu^2}m^4\alpha_{k+1}^2.
- \label{eq:closed-forcing-bound}
-\end{align}
-Divide \eqref{eq:closed-before-substitution} by $B=m^8$ and substitute
-\eqref{eq:martingale-bound}, \eqref{eq:remainder-bound},
-\eqref{eq:closed-initial}, and \eqref{eq:closed-forcing-bound}.
-Because $0\leq P\leq1$ and $B\geq1$, we may use $P^2\leq P$ and
-$\sqrt{T_j}/B\leq\sqrt{\Tbar_j}$. Also
-$1+\|\Delta_0\|^4\leq D_0$ since $\alpha_0\leq1$.
-The coefficient of $D_0\alpha_{k+1}^2$ is at most
-$4+64\sigma_p^4/\mu^2+16C_{\ref{lem:remainder}}$; the coefficient
-of the convolution is at most
-$16C_{\ref{lem:martingale}}+16C_{\ref{lem:remainder}}$.
-Both are bounded by \eqref{eq:closed-constant}, proving
-\eqref{eq:closed-slow}.
+ =\{\E W(Z_j)^{1/2}\}^{1/p}\leq\mathcal M^{1/(2p)}=m^2,
+\]
+so its squared norm is at most
+$Cm^4(\sum_j\alpha_j^2P_{j+1:k})^2\leq Cm^4\alpha_{k+1}^2$.
+Divide by $B=m^8$, use \Cref{lem:martingale,lem:remainder}, and note
+$P^2\leq P$ and $B\geq1$. Since $\alpha_0\leq1$,
+$1+\|\Delta_0\|^4\leq D_0$. Choose a single $C$ dominating both
+recursion constants.
 \end{proof}
 
 \subsection{Solving the recursions}
-The following constants depend only on the parameters of the theorem:
-\begin{align}
- C_{\ref{thm:moments},1}
- &=\max\left\{1,\frac{8C_{\ref{lem:closed}}}{1-r}\right\},
- \label{eq:induction-ratio}\\
- C_{\ref{thm:moments},2}
- &=\max\left\{1,4C_{\ref{lem:closed}},
-       \frac{64C_{\ref{lem:closed}}^2C_{\ref{thm:moments},1}}{\mu^2}
-                  \right\},\label{eq:induction-constants}\\
- C_{\ref{thm:moments}}
- &=C_{\ref{thm:moments},2}C_{\ref{lem:drift}}^{2/p}.
- \label{eq:theorem-constant}
-\end{align}
-The first specifies the relative size of the two induction bounds;
-the second sets their common scale. They are fixed before $k_0$.
-Sufficient conditions for the offset in \Cref{ass:steps} are
-\begin{align}
- \alpha_0
- &\leq\min\left\{1,a_p,\frac\mu{2L^2},\frac1{2\mu},
-     \frac\mu{8C_{\ref{lem:closed}}C_{\ref{thm:moments},1}}\right\},
- \label{eq:step-conditions}\\
- k_0^{1-\omega}&\geq\frac{8\omega}{\mu c_0},\qquad
+Let $C,r$ be as in \Cref{lem:closed}, and fix
+\begin{equation}\label{eq:induction-constants}
+ R=\max\{1,8C/(1-r)\},\qquad
+ K=\max\{1,4C,64C^2R/\mu^2\}.
+\end{equation}
+These constants are chosen before $k_0$. The following conditions
+make the offset requirement in \Cref{ass:steps} precise:
+\begin{equation}\label{eq:step-conditions}
+ \begin{gathered}
+ \alpha_0\leq\min\left\{1,a_p,\frac\mu{2L^2},\frac1{2\mu},
+                                      \frac\mu{8CR}\right\},\\
+ k_0^{1-\omega}\geq\frac{8\omega}{\mu c_0},\qquad
  (1+1/k_0)^{2\omega}\leq\frac2{1+r}.
- \label{eq:step-regularity}
-\end{align}
-All hold for sufficiently large $k_0$. Indeed, the mean value theorem
-and \eqref{eq:step-regularity} imply
-\begin{align}
- \alpha_j-\alpha_{j+1}
- &\leq\frac{\omega\alpha_j}{j+k_0}
- \leq\frac\mu8\alpha_j^2,\label{eq:step-difference-check}\\
- \frac{\alpha_j^2}{\alpha_{j+1}^2}
- &\leq(1+1/k_0)^{2\omega}\leq\frac2{1+r}.
- \label{eq:step-ratio-check}
-\end{align}
-Thus \eqref{eq:step-conditions}--\eqref{eq:step-regularity} imply
-every kernel and small-step restriction used above.
+ \end{gathered}
+\end{equation}
+All hold for sufficiently large $k_0$. The mean value theorem gives
+\[
+ \alpha_j-\alpha_{j+1}\leq\frac{\omega\alpha_j}{j+k_0}
+ \leq\frac\mu8\alpha_j^2,
+ \qquad \frac{\alpha_j^2}{\alpha_{j+1}^2}
+ \leq(1+1/k_0)^{2\omega}.
+\]
+Thus every kernel and small-step restriction used above follows
+from \eqref{eq:step-conditions}.
 
 \begin{proof}[Proof of \Cref{thm:moments}]
-Let $D=C_{\ref{thm:moments},2}D_0$, where $D_0$ is defined in
-\eqref{eq:initial-scale}. We prove simultaneously, at the fixed order
-$p$, that
-\begin{align}
- \Sbar_j&\leq D\alpha_j^2,\notag\\
- \Tbar_j&\leq C_{\ref{thm:moments},1}D\alpha_j^2,
- \qquad j\geq0.
- \label{eq:induction}
-\end{align}
+Put $D=KD_0$. We prove simultaneously that
+\begin{equation}\label{eq:induction}
+ \Sbar_j\leq D\alpha_j^2,\qquad
+ \Tbar_j\leq RD\alpha_j^2,\qquad j\geq0.
+\end{equation}
 For the base case,
-\begin{align}
- \Sbar_0&\leq\|\Delta_0\|^4,\notag\\
- \Tbar_0
- &=\frac{\nu(W^{1/2})^{2/p}}{\mathcal M^{2/p}}
-                 \|\Delta_0\|^4
- \leq\|\Delta_0\|^4.
- \label{eq:induction-base}
-\end{align}
-Both estimates follow since $D\alpha_0^2\geq\|\Delta_0\|^4$ and
-$C_{\ref{thm:moments},1}\geq1$. Suppose now that
-\eqref{eq:induction} holds through index $k$.
+\[
+ \Sbar_0\leq\|\Delta_0\|^4,\qquad
+ \Tbar_0=\frac{\nu(W^{1/2})^{2/p}}{\mathcal M^{2/p}}
+                   \|\Delta_0\|^4\leq\|\Delta_0\|^4,
+\]
+and $D\alpha_0^2\geq\|\Delta_0\|^4$.
+Suppose the bounds hold through $j=k$.
 
 \paragraph{The ordinary moment.}
-Substitute the bound for $\Tbar_j$ into \eqref{eq:closed-slow}:
+Use \eqref{eq:closed-slow} and \eqref{eq:kernel-powers}, with $q=3,4$:
 \begin{align}
  \Sbar_{k+1}
- &\leq C_{\ref{lem:closed}}D_0\alpha_{k+1}^2\notag\\
- &\quad+C_{\ref{lem:closed}}
-       \sqrt{C_{\ref{thm:moments},1}D}
-                     \sum_{j=0}^k\alpha_j^3P_{j+1:k}\notag\\
- &\quad+C_{\ref{lem:closed}}C_{\ref{thm:moments},1}D
-                     \sum_{j=0}^k\alpha_j^4P_{j+1:k}.
- \label{eq:induction-convolutions}
-\end{align}
-Use \eqref{eq:kernel-powers} with $q=3$ and $q=4$, respectively:
-\begin{align}
- \Sbar_{k+1}
- &\leq\left\{C_{\ref{lem:closed}}D_0
-       +\frac{2C_{\ref{lem:closed}}}{\mu}
-                  \sqrt{C_{\ref{thm:moments},1}D}\right.\notag\\
- &\qquad\left.
-       +\frac{2C_{\ref{lem:closed}}}{\mu}
-                     C_{\ref{thm:moments},1}D\alpha_{k+1}
-                  \right\}\alpha_{k+1}^2.
+ &\leq CD_0\alpha_{k+1}^2
+   +C\sqrt{RD}\sum_{j=0}^k\alpha_j^3P_{j+1:k}
+   +CRD\sum_{j=0}^k\alpha_j^4P_{j+1:k}\notag\\
+ &\leq\left\{CD_0+\frac{2C}{\mu}\sqrt{RD}
+                +\frac{2C}{\mu}RD\alpha_{k+1}\right\}\alpha_{k+1}^2.
  \label{eq:induction-ordinary}
 \end{align}
-Each of the three coefficients in braces is at most $D/4$.
-For the first use
-$C_{\ref{thm:moments},2}\geq4C_{\ref{lem:closed}}$.
-For the second use
-$D\geq64C_{\ref{lem:closed}}^2C_{\ref{thm:moments},1}/\mu^2$.
-For the third use \eqref{eq:step-conditions} and
-$\alpha_{k+1}\leq\alpha_0$. Thus
-$\Sbar_{k+1}\leq D\alpha_{k+1}^2$.
+Each coefficient in braces is at most $D/4$. For the first, use
+$K\geq4C$; for the second, use $D\geq64C^2R/\mu^2$; for the third,
+use $\alpha_{k+1}\leq\alpha_0\leq\mu/(8CR)$.
+Hence $\Sbar_{k+1}\leq D\alpha_{k+1}^2$.
 
 \paragraph{The mixed moment.}
-Use \eqref{eq:closed-fast} and the induction hypothesis:
-\begin{align}
+Since $D\geq1$ and $\alpha_0\leq1$, \eqref{eq:closed-fast} gives
+\begin{align*}
  \Tbar_{k+1}
- &\leq\big\{rC_{\ref{thm:moments},1}D
-           +C_{\ref{lem:closed}}D
-           +C_{\ref{lem:closed}}\alpha_k^2\big\}\alpha_k^2\notag\\
- &\leq C_{\ref{thm:moments},1}D
-       \left(r+\frac{2C_{\ref{lem:closed}}}
-                         {C_{\ref{thm:moments},1}}\right)\alpha_k^2\notag\\
- &\leq C_{\ref{thm:moments},1}D\frac{1+r}{2}\alpha_k^2\notag\\
- &\leq C_{\ref{thm:moments},1}D\alpha_{k+1}^2.
- \label{eq:induction-mixed}
-\end{align}
-The second line uses $D\geq1$ and $\alpha_0\leq1$; the third uses
-\eqref{eq:induction-ratio}; the last uses
-\eqref{eq:step-ratio-check}. This completes the simultaneous induction.
-Returning to the unnormalized moment gives
-\begin{align}
- S_k
- &\leq C_{\ref{thm:moments},2}\mathcal M^{2/p}
-        \left(1+\frac{\|\Delta_0\|^4}{\alpha_0^2}\right)\alpha_k^2\notag\\
- &\leq C_{\ref{thm:moments}}(1+\nu(V))^{2/p}
-       \left\{\|\Delta_0\|^4(\alpha_k/\alpha_0)^2+\alpha_k^2\right\}.
- \label{eq:final-moment-bound}
-\end{align}
-The last step uses \eqref{eq:drift-constant} and
-\eqref{eq:theorem-constant}. Taking fourth roots and applying
-$(x+y)^{1/4}\leq x^{1/4}+y^{1/4}$ proves \eqref{eq:main-Lp}.
+ &\leq(rRD+CD+C\alpha_k^2)\alpha_k^2\\
+ &\leq RD\left(r+\frac{2C}{R}\right)\alpha_k^2
+ \leq RD\frac{1+r}{2}\alpha_k^2
+ \leq RD\alpha_{k+1}^2.
+\end{align*}
+The penultimate step follows from $R\geq8C/(1-r)$ and the last from
+\eqref{eq:step-conditions}. This completes the induction. Therefore
+\[
+ S_k\leq K\mathcal M^{2/p}
+       \left(1+\frac{\|\Delta_0\|^4}{\alpha_0^2}\right)\alpha_k^2.
+\]
+Use \Cref{lem:drift} to replace $\mathcal M$ by $C(1+\nu(V))$.
+Taking fourth roots and using $(x+y)^{1/4}\leq x^{1/4}+y^{1/4}$
+proves \eqref{eq:main-Lp}.
 \end{proof}
