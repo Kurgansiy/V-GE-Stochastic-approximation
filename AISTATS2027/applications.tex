@@ -1,0 +1,153 @@
+\section{Applications}\label{sec:applications}
+In regression the response can be unbounded. In Q-learning the same
+is true of the reward. We use one Markov chain to illustrate both
+cases and to show why the dependence on the initial state in
+\eqref{eq:vge} matters.
+
+\paragraph{A countdown chain.}
+Let $N_k$ take values in $\{0,1,\ldots\}$. From $n>0$ the chain
+moves to $n-1$. From zero it draws a fresh value from
+$\pi_N(n)=(1-\delta)\delta^n$, with $0<\delta<1$.
+The identity $\pi_N(n+1)+\pi_N(0)\pi_N(n)=\pi_N(n)$ proves invariance.
+Starting at $n$, the law at time $j$ is the point mass at $n-j$
+for $j\leq n$ and is $\pi_N$ for $j>n$. Hence, for
+$U(n)=\chi^n$ with $1<\chi<1/\delta$, its kernel $K$ satisfies
+\begin{equation}\label{eq:countdown}
+ \|K^j(n,\cdot)-\pi_N\|_U\leq(1+\pi_N(U))\chi^{-j}U(n).
+\end{equation}
+Indeed, $\pi_N(U)=(1-\delta)/(1-\chi\delta)<\infty$ and for $j\leq n$
+the left side is at most $\chi^{n-j}+\pi_N(U)$. Convergence cannot
+be uniform in $n$. At fixed $j$, the event $\{n-j\}$ has probability
+one under $K^j(n,\cdot)$ for $n\geq j$, while $\pi_N(n-j)\to0$ as
+$n\to\infty$. The observable $n=\log U(n)/\log\chi$ satisfies the
+logarithmic growth condition of \Cref{cor:growth}\,(ii).
+
+\subsection{Stochastic gradient descent}
+Let $f(\theta)=\E_\pi[\ell(\theta,Z)]$ be differentiable and
+$\mu$-strongly convex with minimizer $\theta^\star$. Suppose
+$F(\theta,z)=\nabla_\theta\ell(\theta,z)$ is measurable, uniformly
+$L$-Lipschitz in $\theta$ and $\bar F=\nabla f$. Then
+$\nabla f(\theta^\star)=0$ and strong convexity gives
+\eqref{eq:monotone}. Thus \Cref{thm:moments} applies to SGD under
+\Cref{ass:vge,ass:root,ass:steps}, even when individual sample losses
+are not strongly convex.
+
+For example, take $Z_k=(X_k,Y_k)$ and the ridge loss
+\begin{equation}\label{eq:sgd-loss}
+ \ell(\theta,(x,y))=\tfrac12(x^\top\theta-y)^2+
+                         \tfrac{\lambda_{\rm reg}}2\|\theta\|^2.
+\end{equation}
+Bounded covariates control the sample Hessian. The responses enter
+only through the gradient at the minimizer.
+
+\begin{corollary}[Ridge regression]\label{lem:sgd-application}
+Suppose \Cref{ass:vge} holds, $\lambda_{\rm reg}>0$ and, for fixed
+$p\geq2$, $\|x\|\leq B_x$ and $|y|\leq b_p V(x,y)^{1/(4p)}$ on
+$\mathsf Z$. The population loss has a unique minimizer $\theta^\star$.
+With steps as in \Cref{ass:steps}, SGD for \eqref{eq:sgd-loss} satisfies
+\eqref{eq:main-Lp} with
+\begin{equation}\label{eq:sgd-parameters}
+ \begin{aligned}
+ L&=B_x^2+\lambda_{\rm reg},\qquad \mu=\lambda_{\rm reg},\\
+ \sigma_p&=L\|\theta^\star\|+B_x b_p.
+ \end{aligned}
+\end{equation}
+\end{corollary}
+To see the effect of dependence, take $X_k=1$ and $Y_k=N_k$.
+Here $\theta^\star=\delta/[(1-\delta)(1+\lambda_{\rm reg})]$ and
+the gradient at the minimizer is $\E_{\pi_N}N-N_k$. If $N_k=n>0$,
+the next gradient at $\theta^\star$ is exactly one larger.
+One excursion can thus produce many large gradients in a row.
+With $V(1,n)=U(n)$ and $\E U(N_0)<\infty$, \eqref{eq:countdown}
+and \Cref{cor:growth}\,(ii) give the rate at every fixed order.
+\Cref{sec:sgd-verification} treats arbitrary dimension.
+
+\subsection{Entropy-regularized Q-learning}
+Let $\mathsf S$ be a Polish state space, $\mathsf A$ a finite nonempty
+action set and $P(ds'\mid s,a)$ the transition kernel. A fixed
+behaviour policy $\pi_b$ samples $A_k$ given $S_k$, after which
+$S_{k+1}$ is drawn from $P(\cdot\mid S_k,A_k)$. Write $d_b$ for an
+invariant state law. The observation $Z_k=(S_k,A_k,S_{k+1})$ then
+has invariant distribution
+\begin{equation}\label{eq:q-invariant-law}
+ \pi(ds,da,ds')=d_b(ds)\pi_b(da\mid s)P(ds'\mid s,a).
+\end{equation}
+\Cref{lem:triples} below shows how to verify \Cref{ass:vge} for these
+overlapping triples from a mixing bound on the states.
+
+For a measurable feature map $\phi\colon\mathsf S\times\mathsf A\to\R^d$
+let $q_\theta(s,a)=\phi(s,a)^\top\theta$. With temperature $\tau>0$
+the soft value and the corresponding policy are
+\begin{align}
+ v_\theta^\tau(s)&=\tau\log\sum_{a\in\mathsf A}\exp(q_\theta(s,a)/\tau),
+ \label{eq:q-soft-value}\\
+ \pi_\theta^\tau(a\mid s)&=\exp\big((q_\theta(s,a)-v_\theta^\tau(s))/\tau\big).
+ \label{eq:q-soft-policy}
+\end{align}
+The policy $\pi_\theta^\tau$ determines the target. The sampling
+policy remains $\pi_b$ throughout training. For a measurable reward
+$r(s,a)$ and discount $\gamma\in(0,1)$, Q-learning takes the form
+\eqref{eq:sa} with $z=(s,a,s')$ and
+\begin{equation}\label{eq:q-oracle}
+ F(\theta,z)=\phi(s,a)\big[q_\theta(s,a)-r(s,a)-\gamma v_\theta^\tau(s')\big].
+\end{equation}
+The equation $\bar F(\theta^\star)=0$ says that the Bellman residual
+is orthogonal to each feature under the behaviour distribution.
+
+The behaviour policy also determines which feature directions the
+data cover. To quantify this, define two second-moment matrices
+under the same state marginal,
+\begin{align}
+ \Sigma_b&=\E_{S\sim d_b,\,A\sim\pi_b(\cdot\mid S)}
+             [\phi(S,A)\phi(S,A)^\top],\notag\\
+ \Sigma_\theta&=\E_{S\sim d_b,\,A\sim\pi_\theta^\tau(\cdot\mid S)}
+             [\phi(S,A)\phi(S,A)^\top].\label{eq:q-covariances}
+\end{align}
+We use the condition of \citet[Assumption~A4]{rubtsov2026entropyga}
+with a general feature bound. Its role is to control variation of
+the soft value in the next state.
+
+\begin{corollary}[Soft Q-learning]\label{lem:q-application}
+Let the triples satisfy \Cref{ass:vge}.
+Fix $p\geq2$ and suppose $\|\phi(s,a)\|\leq B_\phi$ and
+$|r(s,a)|\leq r_p V(s,a,s')^{1/(4p)}$. If for some $\kappa>0$,
+\begin{equation}\label{eq:q-covariance-dominance}
+ \Sigma_b-\gamma^2\Sigma_\theta\succeq\kappa I_d,\qquad \theta\in\R^d,
+\end{equation}
+then the projected soft Bellman equation has a unique solution
+$\theta^\star$. With steps as in \Cref{ass:steps}, the recursion
+\eqref{eq:sa} with oracle \eqref{eq:q-oracle} satisfies \eqref{eq:main-Lp} with
+\begin{equation}\label{eq:q-parameters}
+ \begin{aligned}
+ L&=(1+\gamma)B_\phi^2,\qquad \mu=\kappa/2,\\
+ \sigma_p&=L\|\theta^\star\|+B_\phi(r_p+\gamma\tau\log|\mathsf A|).
+ \end{aligned}
+\end{equation}
+\end{corollary}
+
+For comparison, the stability inequality in
+\citet[Assumption~3.2]{chen2022nonlinear} for ordinary Q-learning
+uses $\E_{d_b}\max_a|\phi(S,a)^\top u|^2$ in place of
+$u^\top\Sigma_\theta u$. The maximum dominates the soft-policy
+average in every direction $u$. Hence that inequality suffices
+for \eqref{eq:q-covariance-dominance}. In \Cref{sec:q-verification}
+we prove existence of the root and identify the projection in
+\eqref{eq:q-projection}.
+
+\paragraph{An unbounded reward.}
+Let $S_k=N_k$ evolve independently of the action, take
+$\mathsf A=\{-1,1\}$, $\phi(n,a)=a$ and $r(n,a)=n$. Choose
+$\pi_b(1\mid n)=b_+$ with $1/2<b_+<1$. Then
+$\Sigma_b=\Sigma_\theta=1$, so $\kappa=1-\gamma^2$ works for
+every $\theta$. The projected equation reduces to
+\begin{equation*}
+ \theta=(2b_+-1)\left[\frac{\delta}{1-\delta}
+       +\gamma\tau\log\big(2\cosh(\theta/\tau)\big)\right].
+\end{equation*}
+The bias of $\pi_b$ keeps the nonlinear term in the mean update.
+At $b_+=1/2$ it would cancel. For $V(n,a,n')=U(n)+U(n')$,
+\eqref{eq:countdown} and \Cref{lem:triples} give the mixing bound.
+At $\theta^\star$ the only unbounded term in \eqref{eq:q-oracle}
+is $-an$, which grows at most logarithmically in $V$.
+Thus \Cref{cor:growth}\,(ii) applies for each fixed $p$ when
+$\E U(N_0)<\infty$.

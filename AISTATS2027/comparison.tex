@@ -1,0 +1,43 @@
+% Result numbers refer to the arXiv versions listed in the bibliography.
+\begin{table*}[t]
+\centering
+\caption{Moment estimates for a single trajectory. Each result listed here allows updates on
+$\R^d$ without projection, a compact parameter set or an a priori bound on the iterates.
+We take the unprojected case of \citet{huo2024collusion}. The last column describes
+the full centered noise at error $d_\theta=\|\theta-\theta^\star\|$, up to model constants.}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.217\textwidth}
+                   >{\raggedright\arraybackslash}p{.178\textwidth}
+                   >{\raggedright\arraybackslash}p{.175\textwidth}
+                   >{\raggedright\arraybackslash}p{.182\textwidth}
+                   >{\raggedright\arraybackslash}p{.192\textwidth}@{}}
+\toprule
+Result & Recursion & Observations & Guarantee & Noise growth \\
+\midrule
+\citet{chen2020explicit}, Thm.~2.4
+& Linear, step $1/k$ & $V$-geometric & Mean-square rates & Additive, $V^{1/2}$ \\
+\addlinespace
+\citet{chen2022nonlinear}, Thm.~2.1
+& Nonlinear, constant or decreasing step & Uniform mixing plus martingale noise
+& Finite-time mean-square bound & $1+d_\theta$ pathwise \\
+\addlinespace
+\citet{borkar2024ode}, Thm.~2
+& Nonlinear, decreasing step & Markov noise with drift (DV3)
+& Uniform weighted fourth moment & State-dependent factor times $1+d_\theta$ \\
+\addlinespace
+\citet{huo2024collusion}, Prop.~4.2
+& Nonlinear, constant step & Uniform mixing plus i.i.d.\ fields
+& Finite-time $2p$-th moment bound & $1+d_\theta$ pathwise for Markov noise, in $L^{2p}$ for i.i.d.\ noise \\
+\addlinespace
+\citet{rubtsov2026entropyga}, Thm.~1
+& Soft Q-learning, polynomial step & Finite state space, uniform mixing
+& Last-iterate $L^p$ rate & $1+d_\theta$ pathwise \\
+\midrule
+\Cref{thm:moments} & Nonlinear, polynomial step & $V$-geometric
+& Last-iterate $L^{2p}$ rate & $V^{1/(4p)}+d_\theta$ pathwise \\
+\bottomrule
+\end{tabular}
+\end{table*}

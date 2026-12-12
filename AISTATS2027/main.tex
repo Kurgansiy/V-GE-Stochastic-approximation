@@ -3,26 +3,30 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumerate,booktabs,array}
 \usepackage[round]{natbib}
-\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{color}
+\definecolor{linkblue}{rgb}{0.08,0.24,0.43}
+\usepackage[colorlinks=true,allcolors=linkblue]{hyperref}
 \usepackage[capitalize,noabbrev]{cleveref}
 \usepackage{microtype}
-\newtheorem{assum}{A}
+
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-\theoremstyle{remark}
-\newtheorem{remark}{Remark}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{assum}{Assumption}
 \crefname{assum}{assumption}{assumptions}
 \Crefname{assum}{Assumption}{Assumptions}
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
 \newcommand{\cF}{\mathcal F}
-\newcommand{\norm}[1]{\left\|#1\right\|}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\lp}[2]{\|#1\|_{L^{#2}}}
 \newcommand{\Sbar}{\overline S}
 \newcommand{\Tbar}{\overline T}
+
+
 \begin{document}
 \twocolumn[
 \aistatstitle{Moment Bounds for Nonlinear Stochastic Approximation with Geometrically Ergodic Markovian Noise}
@@ -30,127 +34,225 @@
 \aistatsaddress{Anonymous Institution}
 ]
 \begin{abstract}
-We study nonlinear stochastic approximation with a globally Lipschitz sample operator and a mean operator that is strongly monotone at its root. The observations form a geometrically ergodic Markov chain in a weighted total variation norm; the oracle at the root need not be bounded. For each fixed moment order, a polynomial growth condition relative to the ergodicity weight yields a last-iterate bound of order $\sqrt{\alpha_k}$ in $L^{2p}$. The proof uses a Poisson decomposition, martingale estimates, and summation by parts. An auxiliary mixed moment of the error and the Markov-chain weight closes the resulting recursive inequalities without assuming stability of the iterates. The initial distribution need not be stationary.
+We study nonlinear stochastic approximation along a single trajectory
+of a $V$-geometrically ergodic Markov chain. The sample operator is
+uniformly Lipschitz in the parameter and its mean is strongly monotone
+at the root. For fixed $p\geq2$, the oracle at the root may grow as
+$V^{1/(4p)}$. With polynomial step sizes $\alpha_k$, the last iterate
+has $L^{2p}$ error of order $\sqrt{\alpha_k}$ without projection or
+an a priori bound on the iterates. A drift inequality controls the
+mixed moment of the error and the Markov state that arises in the
+Poisson decomposition. We apply the bound to stochastic gradient
+descent and entropy-regularized Q-learning under a fixed behaviour
+policy.
 \end{abstract}
 
 \section{Setting and assumptions}
-Consider the recursion
+Consider estimating the mean of a Markov chain by stochastic gradient
+descent on the loss $(\theta-y)^2/2$. A large observation $Y_k$ can move
+the next iterate $\theta_{k+1}$ far from the mean. If the chain
+returns slowly from large states, $Y_{k+1}$ may also be large.
+Bounding the next update therefore requires understanding how the
+current error and the state of the chain vary together.
+
+For a sample operator $F\colon\R^d\times\mathsf Z\to\R^d$, consider
 \begin{equation}\label{eq:sa}
  \theta_{k+1}=\theta_k-\alpha_k F(\theta_k,Z_k),\qquad k\geq0.
 \end{equation}
-The initial iterate $\theta_0\in\R^d$ is deterministic. The observations $(Z_k)$ form an exogenous homogeneous Markov chain on a Polish space $(\mathsf Z,\mathcal Z)$, with transition kernel $Q$ and initial law $\nu$. Set $\cF_k=\sigma(Z_0,\ldots,Z_k)$. The conditional law of $Z_{k+1}$ given $\cF_k$ is $Q(Z_k,\cdot)$. All sample operators are jointly measurable. Vector norms are Euclidean; $\lp{X}{q}=(\E\|X\|^q)^{1/q}$.
+Our goal is to estimate a root $\theta^\star$ of the mean operator
+$\bar F(\theta)=\int F(\theta,z)\,\pi(dz)$, where $\pi$ is the invariant
+law of the observations. We write $\Delta_k=\theta_k-\theta^\star$ and
+$\lp{X}{q}=(\E\|X\|^q)^{1/q}$, with $\|\cdot\|$ the Euclidean norm.
 
-For a measurable $V\colon\mathsf Z\to[1,\infty)$ and a signed measure $\zeta$, write
-\[
- \|\zeta\|_V=\sup_{|f|\leq V}|\zeta(f)|,
- \qquad \|f\|_V=\sup_z\frac{\|f(z)\|}{V(z)}.
-\]
-The first supremum is over real measurable functions. The second definition also applies to vector-valued functions.
+For a measurable weight $V\colon\mathsf Z\to[1,\infty)$, write
+\begin{equation*}
+ \|\zeta\|_V=\sup_{|f|\leq V}|\zeta(f)|,\qquad
+ \|f\|_V=\sup_{z}\frac{\|f(z)\|}{V(z)}.
+\end{equation*}
+The first norm tests a signed measure against real measurable
+functions. The second also applies to vector-valued functions.
 
-\begin{assum}[Weighted geometric ergodicity]\label{ass:vge}
-The kernel $Q$ has invariant probability $\pi$, with $\pi(V)<\infty$, and there are $C_V\geq1$, $\rho\in(0,1)$ such that
+\begin{assum}[Observations]\label{ass:vge}
+The initial iterate $\theta_0\in\R^d$ is deterministic. The observations form
+a homogeneous Markov chain on a Polish space $\mathsf Z$ with initial
+law $\nu$, transition kernel $Q$ independent of the iterates, and
+invariant law $\pi$. For some $V\geq1$, $C_V\geq1$ and $\rho\in(0,1)$,
 \begin{equation}\label{eq:vge}
- \|Q^n(z,\cdot)-\pi\|_V\leq C_V\rho^nV(z),\qquad n\geq0.
+ \|Q^n(z,\cdot)-\pi\|_V\leq C_V\rho^n V(z)
 \end{equation}
-The initial law satisfies $\nu(V)<\infty$.
+for every $z\in\mathsf Z$ and $n\geq0$. Both $\pi(V)$ and $\nu(V)$
+are finite.
 \end{assum}
 
-\begin{assum}[Lipschitz oracle and monotone mean]\label{ass:operator}
-For all $\theta,\theta'\in\R^d$ and $z\in\mathsf Z$,
+\begin{assum}[Oracle and mean field]\label{ass:operator}
+The map $F$ is jointly measurable. For some $L>0$ and every
+$\theta,\theta'\in\R^d$, $z\in\mathsf Z$,
 \begin{equation}\label{eq:lipschitz}
  \|F(\theta,z)-F(\theta',z)\|\leq L\|\theta-\theta'\|.
 \end{equation}
-The mean $\bar F(\theta)=\pi(F(\theta,\cdot))$ has a root $\theta^\star$ and, for some $\mu>0$,
+There is a root $\theta^\star$ of $\bar F$ and a $\mu>0$ such that
+for every $\theta\in\R^d$,
 \begin{equation}\label{eq:monotone}
- \ip{\theta-\theta^\star}{\bar F(\theta)}
- \geq\mu\|\theta-\theta^\star\|^2.
+ \ip{\theta-\theta^\star}{\bar F(\theta)}\geq\mu\|\theta-\theta^\star\|^2.
 \end{equation}
 \end{assum}
 
-\begin{assum}[Growth at the root, at order $p$]\label{ass:root}
-Fix $p\geq2$. There exists $\sigma_p<\infty$ such that
+\begin{assum}[Growth at the root]\label{ass:root}
+For a fixed $p\geq2$ and some finite $\sigma_p\geq0$,
 \begin{equation}\label{eq:root-growth}
  \|F(\theta^\star,z)\|\leq\sigma_p V(z)^{1/(4p)},\qquad z\in\mathsf Z.
 \end{equation}
 \end{assum}
-These assumptions ensure that $\bar F$ is well-defined and $L$-Lipschitz. Strong monotonicity at the root ensures its uniqueness. Sample operators need not be monotone.
 
-\begin{assum}[Polynomial step sizes]\label{ass:steps}
-Let $c_0>0$, $\omega\in(1/2,1)$ and
+\begin{assum}[Step sizes]\label{ass:steps}
+For $c_0>0$, $\omega\in(1/2,1)$ and $k_0\geq1$, let
 \begin{equation}\label{eq:steps}
- \alpha_k=c_0(k+k_0)^{-\omega},\qquad k_0\geq1.
+ \alpha_k=c_0(k+k_0)^{-\omega}.
 \end{equation}
-The offset is sufficiently large for the fixed $p$ and problem parameters. Sufficient inequalities are given in \Cref{eq:step-conditions}.
+Choose $k_0$ to satisfy \eqref{eq:step-conditions} at the prescribed
+order $p$.
 \end{assum}
 
-\paragraph{The integrability requirement.}
-Condition \eqref{eq:root-growth} allows an unbounded oracle at the root. It is a sufficient growth condition for our nonlinear $L^{2p}$ argument; it is not claimed to be necessary. In particular, it should not be confused with the square-integrability condition $\|(f_i^\star)^2\|_V<\infty$ used for linear mean-square analysis by \citet{chen2020explicit}. A bound on $\|F(\theta^\star,\cdot)\|_V$ alone would not imply the higher moments needed here. Weighted Poisson estimates and the distinction between fixed-order and logarithmic growth conditions also appear in \citet{durmus2025rosenthal}.
+By \eqref{eq:lipschitz} and \eqref{eq:root-growth}, $\bar F$ is finite
+and $L$-Lipschitz. Condition \eqref{eq:monotone} ensures uniqueness
+of the root even if individual sample operators are nonmonotone.
 
-\section{Moment bound}
-Write $\Delta_k=\theta_k-\theta^\star$ and
-\begin{equation}\label{eq:moment-definition}
- S_k=\E^{2/p}\|\Delta_k\|^{2p}=\lp{\Delta_k}{2p}^4.
+To see what these assumptions allow, write
+$\xi(\theta,z)=F(\theta,z)-\bar F(\theta)$. Subtracting and adding
+$F(\theta^\star,z)$ and using $\bar F(\theta^\star)=0$ gives
+\begin{equation}\label{eq:noise-growth}
+ \|\xi(\theta,z)\|\leq \sigma_p V(z)^{1/(4p)}+2L\|\theta-\theta^\star\|.
 \end{equation}
-The fourth-power normalization is the same as in the squared-error recursion: it is the square of the $L^p$ norm of $\|\Delta_k\|^2$.
+The first term can be large even at the root. The second grows
+linearly with the current error.
 
+\section{Moment bound}\label{sec:main}
 \begin{theorem}\label{thm:moments}
-Under \Cref{ass:vge,ass:operator,ass:root,ass:steps}, there is a finite constant $C_p$ such that, for every $k\geq0$,
-\begin{align}\label{eq:main-rate}
- S_k&\leq C_p(1+\nu(V))^{2/p}
- \left\{\|\Delta_0\|^4\left(\frac{\alpha_k}{\alpha_0}\right)^2+\alpha_k^2\right\}.
-\end{align}
-Here $C_p$ and the offset threshold depend only on $p,L,\mu,\sigma_p,C_V,\rho,\pi(V),c_0,\omega$, not on $k,k_0,\theta_0$ or $\nu$. Consequently,
-\begin{align}\label{eq:main-Lp}
- \lp{\Delta_k}{2p}
- &\leq C_p^{1/4}(1+\nu(V))^{1/(2p)}\notag\\
- &\quad\times\left\{\|\Delta_0\|\sqrt{\alpha_k/\alpha_0}
-                         +\sqrt{\alpha_k}\right\}.
-\end{align}
+Under \Cref{ass:vge,ass:operator,ass:root,ass:steps}, for every $k\geq0$,
+\begin{equation}\label{eq:main-Lp}
+ \frac{\lp{\Delta_k}{2p}}{\sqrt{\alpha_k}}
+ \leq C_{\ref{thm:moments}}^{1/4}(1+\nu(V))^{1/(2p)}
+ \left(1+\frac{\|\Delta_0\|}{\sqrt{\alpha_0}}\right).
+\end{equation}
+In \eqref{eq:theorem-constant}, $C_{\ref{thm:moments}}$ depends only on
+$p,L,\mu,\sigma_p,C_V,\rho,\pi(V)$. The choice of $k_0$ also involves
+$c_0$ and $\omega$.
 \end{theorem}
+\input{comparison}
 
-\paragraph{Proof structure.}
-The proof starts from the squared-error recursion and a Poisson decomposition. For
-$\xi(\theta,z)=F(\theta,z)-\bar F(\theta)$, let $g_\theta-Qg_\theta=\xi(\theta,\cdot)$. Then
-\begin{align*}
- \xi(\theta_k,Z_k)&=M_{k+1}+R_k,\\
- M_{k+1}&=g_{\theta_k}(Z_{k+1})-Qg_{\theta_k}(Z_k),\\
- R_k&=g_{\theta_k}(Z_k)-g_{\theta_k}(Z_{k+1}).
-\end{align*}
-The first component is conditionally centered, and the second is treated by summation by parts. Under weighted geometric ergodicity, the Poisson transform grows with the state of the chain. We therefore introduce
-\[
- H_k=\E\big[W(Z_k)^{1/2}\|\Delta_k\|^{2p}\big],
- \qquad T_k=H_k^{2/p},
-\]
-where $W\asymp V$ satisfies a drift inequality derived from \eqref{eq:vge}. These are auxiliary quantities, not additional assumptions. After a common normalization, the estimates take the form
-\begin{align*}
- \Sbar_{k+1}&\leq C\left\{D_0\alpha_{k+1}^2
- +\sum_{j=0}^k\alpha_j^2P_{j+1:k}(\sqrt{\Tbar_j}+\Tbar_j)\right\},\\
- \Tbar_{k+1}&\leq r\Tbar_k+C\Sbar_k+C\alpha_k^4,
- \qquad r<1.
-\end{align*}
-The second recursion closes the state-weighted terms in the first at the same moment order. A simultaneous induction proves the theorem. All steps, including both boundary terms, are given in the appendix.
+For each fixed $p$, one choice of $k_0$ gives the rate $k^{-\omega/2}$
+at every horizon. The sharper fourth-power bound \eqref{eq:main-rate}
+separates the initial error from the accumulated noise. The initial
+law enters only through $\nu(V)$. Setting $V\equiv1$ recovers uniform
+geometric ergodicity and a bounded oracle at the root.
 
-\begin{corollary}[Other growth regimes]\label{cor:growth}
-If $\|F(\theta^\star,z)\|\leq\sigma V(z)^a$ for a fixed $a\in(0,1/8]$, the theorem applies for every $2\leq p\leq1/(4a)$. If instead
-\[
- \|F(\theta^\star,z)\|\leq\sigma(1+\log V(z))^\beta,
- \qquad \beta\geq0,
-\]
-it applies at each finite $p\geq2$, with $p$-dependent constants and offset. For $V\equiv1$ it includes the bounded-oracle, uniformly geometrically ergodic setting.
+The exponent in \eqref{eq:root-growth} is a sufficient condition.
+The next result gives the range of moment orders it certifies for
+two common growth bounds.
+
+\begin{corollary}[Admissible moment orders]\label{cor:growth}
+Let \Cref{ass:vge,ass:operator} hold. Choose $k_0$ as in
+\Cref{ass:steps} for each $p$.
+\begin{enumerate}[(i)]
+\item \; If $\|F(\theta^\star,z)\|\leq\sigma V(z)^a$ for some
+$0<a\leq1/8$, then \eqref{eq:main-Lp} holds for $2\leq p\leq1/(4a)$.
+\item \; If $\|F(\theta^\star,z)\|\leq\sigma(1+\log V(z))^\beta$
+for some $\beta\geq0$, then \eqref{eq:main-Lp} holds for every finite
+$p\geq2$.
+\end{enumerate}
 \end{corollary}
 \begin{proof}
-Use $V\geq1$ in the first case. In the second,
-$\sup_{x\geq0}(1+x)^\beta e^{-x/(4p)}<\infty$.
+In (i), $V^a\leq V^{1/(4p)}$ since $V\geq1$. For (ii), put
+$x=\log V(z)$. The choice
+$\sigma_p=\sigma\sup_{x\geq0}(1+x)^\beta e^{-x/(4p)}<\infty$
+gives \eqref{eq:root-growth}.
 \end{proof}
 
-\begin{remark}[Scope of the bound]
-The theorem establishes the $k^{-\omega/2}$ rate at each fixed moment order. The dependence of $C_p$ on the moment order and the mixing parameters is not optimized. Sharper bounds require tracking and optimizing the weighted Poisson and mixed-moment constants. Uniform sample Lipschitz continuity is retained; allowing a state-dependent Lipschitz coefficient is a different extension.
-\end{remark}
+\subsection{How the two moment bounds interact}
+\label{sec:sketch}
+Write $\cF_k=\sigma(Z_0,\ldots,Z_k)$. In the expansion of
+$\|\Delta_{k+1}\|^2$, the mean gives a contraction towards $\theta^\star$.
+The difficulty is the term $\ip{\Delta_k}{\xi(\theta_k,Z_k)}$.
+For $k\geq1$ its conditional mean given $\cF_{k-1}$ need not vanish.
 
+Let $g_\theta-Qg_\theta=\xi(\theta,\cdot)$ and write
+$g_k=g_{\theta_k}$. Adding and subtracting $g_k(Z_{k+1})$ gives
+\begin{align}
+ \xi(\theta_k,Z_k)&=M_{k+1}+R_k,\label{eq:poisson-decomposition}\\
+ M_{k+1}&=g_k(Z_{k+1})-Qg_k(Z_k),\notag\\
+ R_k&=g_k(Z_k)-g_k(Z_{k+1}).\notag
+\end{align}
+The Markov property gives $\E[M_{k+1}\mid\cF_k]=0$.
+Summation by parts in the terms containing $R_k$ produces
+differences of successive iterates and of their Poisson solutions.
+Each difference contributes a factor of the step size.
+
+The weighted bound on $g_k$ in \Cref{lem:poisson} leaves a random
+factor in both sums. For example, to bound the martingale we need
+$\E[\|\Delta_k\|^{2p}W(Z_k)^{1/4}]$ for a weight $W$ equivalent to $V$.
+Cauchy--Schwarz applied directly to this expectation would require a
+$4p$-th moment of the error. We therefore pair the ordinary
+moment $S_k=\lp{\Delta_k}{2p}^4$ with its weighted counterpart
+\begin{equation}\label{eq:weighted-moments}
+ H_k=\E[W(Z_k)^{1/2}\|\Delta_k\|^{2p}],\qquad T_k=H_k^{2/p}.
+\end{equation}
+The fourth power in $S_k$ comes from squaring the $L^p$ norm of
+the squared error.
+
+The choice of $H_k$ serves two purposes. Since $\Delta_{k+1}$ is
+already known at time $k$, we can replace $W(Z_{k+1})^{1/2}$ by its
+conditional expectation. The drift $QW\leq\lambda W+b$ from
+\Cref{lem:drift} then contracts the weighted part and leaves an
+ordinary moment. Moreover, the contribution of the root noise
+contains precisely the power
+$W^{1/2}(W^{1/(4p)})^{2p}=W$. This explains the exponent in
+\Cref{ass:root}.
+
+To see how the rates follow, let $\Sbar_k,\Tbar_k$ denote the common
+rescaling in \eqref{eq:normalization}. Put
+$P_{i:k}=\prod_{j=i}^k(1-\mu\alpha_j)$, with empty products equal to
+one, and $D_0=1+\|\Delta_0\|^4/\alpha_0^2$. \Cref{lem:closed} gives
+\begin{align*}
+ \Sbar_{k+1}
+ &\leq C_{\ref{lem:closed}}\Big[D_0\alpha_{k+1}^2+\sum_{j=0}^k
+ \alpha_j^2P_{j+1:k}(\sqrt{\Tbar_j}+\Tbar_j)\Big],\\
+ \Tbar_{k+1}&\leq r\Tbar_k+C_{\ref{lem:closed}}(\Sbar_k+\alpha_k^4),\quad r<1.
+\end{align*}
+If $\Tbar_j$ is of order $\alpha_j^2$, the two terms in the sum involve
+$\alpha_j^3$ and $\alpha_j^4$. By \Cref{lem:kernels} they contribute
+orders $\alpha_{k+1}^2$ and $\alpha_{k+1}^3$, respectively. The
+second recursion returns the same order $\alpha_{k+1}^2$ for
+$\Tbar_{k+1}$. \Cref{sec:induction} makes this simultaneous induction
+precise.
+
+\subsection{Relation to earlier results}
+\Cref{tab:comparison} separates growth in the iterate from growth in the
+observation. Uniform mixing permits affine growth in the iterate in the
+mean-square analysis of \citet{chen2022nonlinear}. In the constant-step
+setting, \citet{huo2024collusion} also allow an unbounded independent
+random field. Here the unbounded part of the oracle can itself be
+serially correlated. We retain a uniform Lipschitz constant in
+\eqref{eq:lipschitz}. Under a different drift assumption,
+\citet{borkar2024ode} allow this coefficient to depend on the state
+and control a weighted fourth moment of the iterates.
+
+For linear recursions with additive noise,
+\citet[Theorem~2.1]{chen2020explicit} show that the Poisson solution
+inherits the $V^{1/2}$ envelope used to control the second moment.
+For the $q$-th moment of a centered additive functional,
+\citet[Theorem~4]{durmus2025rosenthal} use the envelope $V^{1/(2q)}$. Taking $q=2p$
+gives the power in
+\eqref{eq:root-growth}. Here the function being summed changes with
+$\theta_k$. The estimate on $H_k$ controls the resulting dependence.
+
+\input{applications}
+
+\urlstyle{same}
 \bibliographystyle{plainnat}
 \bibliography{vge_references}
 \clearpage
 \appendix
 \onecolumn
 \input{vge_proof}
+\input{applications_proof}
 \end{document}
